@@ -19,3 +19,5 @@ databaseChangeLog:
       file: db/changelog/changeset/v8/build-drafts.sql
   - include:
       file: db/changelog/changeset/v9/image-order.sql
+  - include:
+      file: db/changelog/changeset/v10/catalog-expansion.sql

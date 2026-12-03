@@ -21,7 +21,7 @@ class DefaultImageUtilTest {
         String svg = decode(DefaultImageUtil.buildAvatar("Игровой ПК"));
 
         assertThat(svg).startsWith("<svg").endsWith("</svg>");
-        assertThat(svg).contains("BUILD", "Игровой ПК", "PC ASSEMBLER");
+        assertThat(svg).contains("<path").doesNotContain("<text", "Игровой ПК", "PC ASSEMBLER");
     }
 
     @Test
@@ -29,15 +29,15 @@ class DefaultImageUtilTest {
         String svg = decode(DefaultImageUtil.producerAvatar("A&B <script>", "\"x\""));
 
         assertThat(svg).doesNotContain("<script>");
-        assertThat(svg).contains("A&amp;B &lt;script&gt;", "&quot;x&quot;");
+        assertThat(svg).doesNotContain("<text", "A&B", "&quot;x&quot;");
     }
 
     @Test
-    void longSubtitleIsSplitIntoSeveralLines() {
+    void producerPlaceholderDoesNotDependOnNameOrCountry() {
         String shortSvg = decode(DefaultImageUtil.producerAvatar("Brand", "Short"));
         String longSvg = decode(DefaultImageUtil.producerAvatar("Brand", "A very long country description that needs several lines"));
 
-        assertThat(countTextNodes(longSvg)).isGreaterThan(countTextNodes(shortSvg));
+        assertThat(longSvg).isEqualTo(shortSvg);
     }
 
     @Test
@@ -47,16 +47,13 @@ class DefaultImageUtilTest {
         assertThat(DefaultImageUtil.componentAvatar("Видеокарта", "GPU"))
                 .isNotEqualTo(DefaultImageUtil.componentAvatar("Процессор", "CPU"));
         assertThat(decode(DefaultImageUtil.componentAvatar("<script>", null)))
-                .contains("&lt;script&gt;").doesNotContain("<script>");
+                .doesNotContain("<text", "<script>");
     }
 
     @Test
     void nullValuesDoNotBreakGeneration() {
-        assertThat(decode(DefaultImageUtil.specTypeAvatar(null))).contains("SPEC");
-        assertThat(decode(DefaultImageUtil.producerAvatar("Intel", null))).contains("Intel");
+        assertThat(decode(DefaultImageUtil.specTypeAvatar(null))).contains("<svg").doesNotContain("<text");
+        assertThat(decode(DefaultImageUtil.producerAvatar("Intel", null))).contains("<svg").doesNotContain("<text");
     }
 
-    private static int countTextNodes(String svg) {
-        return svg.split("<text").length - 1;
-    }
 }
