@@ -1,58 +1,13 @@
-<!doctype html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<body>
+<!doctype html><html lang="ru" xmlns:th="http://www.thymeleaf.org"><body>
 <header th:fragment="header(activePage)" class="site-header">
   <div class="container nav">
-    <a class="brand" th:href="@{/}" aria-label="PC ASSEMBLER">
-      <div class="brand__mark">PA</div>
-      <div class="brand__text">
-        <strong>PC ASSEMBLER</strong>
-        <span>конфигуратор пк</span>
-      </div>
-    </a>
-
-    <nav class="nav__links" aria-label="Основная навигация">
-      <a class="nav__link"
-         th:classappend="${activePage == 'index'} ? ' is-active'"
-         th:href="@{/}">Главная</a>
-
-      <a class="nav__link"
-         th:classappend="${activePage == 'components'} ? ' is-active'"
-         th:href="@{/components}">Компоненты</a>
-
-      <a class="nav__link"
-         th:classappend="${activePage == 'specification-types'} ? ' is-active'"
-         th:if="${isAdmin}"
-         th:href="@{/specification-types}">Типы характеристик</a>
-
-      <a class="nav__link"
-         th:classappend="${activePage == 'producers'} ? ' is-active'"
-         th:if="${isAdmin}"
-         th:href="@{/producers}">Производители</a>
-
-      <a class="nav__link"
-         th:classappend="${activePage == 'builds'} ? ' is-active'"
-         th:href="@{/builds}">Сборки</a>
-    </nav>
-
+    <a class="brand" th:href="@{/}" aria-label="PC ASSEMBLER"><img class="brand__mark" th:src="@{/assets/favicon.svg}" alt="" width="44" height="44"><div class="brand__text"><strong>PC ASSEMBLER</strong><span>конфигуратор пк</span></div></a>
+    <nav class="nav__links" aria-label="Основная навигация"><a class="nav__link" th:classappend="${activePage == 'index' ? 'is-active' : ''}" th:href="@{/}">Главная</a><a class="nav__link" th:classappend="${activePage == 'components' ? 'is-active' : ''}" th:href="@{/components}">Компоненты</a><a class="nav__link" th:classappend="${activePage == 'builds' ? 'is-active' : ''}" th:href="@{/builds}">Сборки</a><a class="nav__link" th:if="${signedIn}" th:classappend="${activePage == 'account' ? 'is-active' : ''}" th:href="@{/account}">Мои сборки</a></nav>
     <div class="header-actions">
-      <a class="button button--ghost button--sm" th:if="${isAdmin}" th:href="@{/components/create}">+ Компонент</a>
-      <a class="button button--primary button--sm" th:href="@{/builds/create}">+ Сборка</a>
-      <a class="button button--ghost button--sm" th:if="${isAdmin}" th:href="@{/admin/users}">Управление</a>
-      <a class="button button--ghost button--sm" th:if="${signedIn}" th:href="@{/account}">Мой кабинет</a>
-      <a class="button button--ghost button--sm" th:unless="${signedIn}" th:href="@{/login}">Войти</a>
-      <form method="post" th:if="${signedIn}" th:action="@{/logout}"><button class="button button--ghost button--sm" type="submit">Выйти</button></form>
+      <details class="nav-admin" th:if="${isAdmin}"><summary>Управление ⌄</summary><div class="nav-admin__menu"><a th:classappend="${activePage == 'producers' ? 'is-active' : ''}" th:href="@{/producers}">Производители</a><a th:classappend="${activePage == 'specification-types' ? 'is-active' : ''}" th:href="@{/specification-types}">Типы характеристик</a><a th:href="@{/admin/users}">Пользователи</a><a th:href="@{/admin/builds}">Все сборки</a></div></details>
+      <a class="button button--primary button--sm" th:href="@{/builds/create}">＋ Собрать ПК</a><a class="button button--ghost button--sm" th:unless="${signedIn}" th:href="@{/login}">Войти</a><form method="post" th:if="${signedIn}" th:action="@{/logout}"><button class="button button--ghost button--sm" type="submit">Выйти</button></form>
     </div>
   </div>
-
-  <!-- ошибка загрузки файлов (UploadExceptionHandler) -->
-  <div class="container" th:if="${uploadError != null}">
-    <div class="alert alert--error" role="alert">
-      <span th:text="${uploadError}">Файл слишком большой</span>
-      <button class="alert__close" type="button" aria-label="Закрыть"
-              onclick="this.closest('.container').remove()">✕</button>
-    </div>
-  </div>
-</header>
-</body>
-</html>
+  <div class="container" th:if="${uploadError != null}"><div class="alert alert--error" role="alert"><span th:text="${uploadError}"></span><button class="alert__close" type="button" aria-label="Закрыть" onclick="this.closest('.container').remove()">✕</button></div></div>
+  <script th:src="@{/assets/js/browse.js}" defer></script>
+</header></body></html>

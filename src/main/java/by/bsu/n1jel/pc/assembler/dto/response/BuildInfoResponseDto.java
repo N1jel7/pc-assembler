@@ -9,7 +9,9 @@ import java.util.List;
 
 @Data
 public class BuildInfoResponseDto{
+    private by.bsu.n1jel.pc.assembler.entity.enums.BuildStatus status;
     private Long ownerId;
+    private String ownerName;
     private BuildVisibility visibility;
     private Long buildId;
     private String name;
@@ -18,5 +20,6 @@ public class BuildInfoResponseDto{
     private Integer filledSlots;
     private List<BuildPartitionInfoResponseDto> partitions;
     private String avatar;
+    private List<String> coverImages;
     private List<ImageInfoResponseDto> images;
 }

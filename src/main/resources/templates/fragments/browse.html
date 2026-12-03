@@ -1,0 +1,45 @@
+<!doctype html><html lang="ru" xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="search(placeholder)" class="browse-search-line">
+  <div class="browse-search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+    <label class="visually-hidden" for="search-query">Поиск</label><input id="search-query" type="search" name="query" data-live-search autocomplete="off" maxlength="200" th:placeholder="${placeholder}" th:value="${searchLinks.value('query')}">
+    <button class="browse-clear" type="button" data-clear-query aria-label="Очистить поиск" th:hidden="${!searchLinks.has('query')}">×</button>
+  </div>
+  <button class="button button--primary browse-submit" type="submit">Найти <span aria-hidden="true">↗</span></button>
+  <span class="browse-search-hint">Можно искать по части названия · <kbd>/</kbd></span>
+</div>
+
+<div th:fragment="summary" class="browse-results-head">
+  <div><p class="browse-count" role="status" aria-live="polite">Найдено: <strong th:text="${totalElements}">0</strong><span th:if="${totalPages > 1}" th:text="' · страница ' + ${currentPage} + ' из ' + ${totalPages}"></span></p>
+    <p class="browse-form-error" role="alert" th:if="${searchLinks.priceError() != null}" th:text="${searchLinks.priceError()}"></p>
+  </div>
+  <div class="browse-chips" th:if="${searchLinks.filtered()}">
+    <a class="browse-chip" data-search-link th:each="key : ${searchLinks.filterKeys()}" th:attr="data-filter-key=${key}" th:href="${searchLinks.without(key)}"><span data-chip-label th:text="${searchLinks.label(key)}"></span><span aria-hidden="true">×</span></a>
+    <a class="browse-reset" data-search-link th:href="${searchLinks.reset()}">Сбросить всё</a>
+  </div>
+</div>
+
+<label th:fragment="sort(mode)" class="browse-sort"><span>Порядок</span><select name="sort" form="browse-form" aria-label="Сортировка">
+  <option value="" th:selected="${searchLinks.value('sort') == ''}" th:text="${mode == 'components' ? 'По умолчанию' : (mode == 'directory' ? 'По алфавиту' : 'Сначала новые')}">По умолчанию</option>
+  <option th:if="${mode == 'components' or mode == 'builds'}" value="price_asc" th:selected="${searchLinks.value('sort') == 'price_asc'}">Сначала дешевле</option>
+  <option th:if="${mode == 'components' or mode == 'builds'}" value="price_desc" th:selected="${searchLinks.value('sort') == 'price_desc'}">Сначала дороже</option>
+  <option th:if="${mode != 'directory'}" value="name" th:selected="${searchLinks.value('sort') == 'name'}">По алфавиту</option>
+  <option th:if="${mode == 'components' or mode == 'directory'}" value="newest" th:selected="${searchLinks.value('sort') == 'newest'}">Сначала новые</option>
+</select></label>
+
+<nav th:fragment="pagination" class="browse-pagination" aria-label="Страницы результатов" th:if="${totalPages > 1}" th:with="start=${T(java.lang.Math).max(1,currentPage - 2)},end=${T(java.lang.Math).min(totalPages,currentPage + 2)}">
+  <a data-search-link th:if="${currentPage > 1}" th:href="${searchLinks.url('page', currentPage - 1)}" aria-label="Предыдущая страница">←</a>
+  <a data-search-link th:if="${start > 1}" th:href="${searchLinks.url('page',1)}">1</a><span th:if="${start > 2}">…</span>
+  <a data-search-link th:each="p : ${#numbers.sequence(start,end)}" th:href="${searchLinks.url('page',p)}" th:classappend="${p == currentPage ? 'is-active' : ''}" th:attr="aria-current=${p == currentPage ? 'page' : null}" th:text="${p}"></a>
+  <span th:if="${end < totalPages - 1}">…</span><a data-search-link th:if="${end < totalPages}" th:href="${searchLinks.url('page',totalPages)}" th:text="${totalPages}"></a>
+  <a data-search-link th:if="${currentPage < totalPages}" th:href="${searchLinks.url('page',currentPage + 1)}" aria-label="Следующая страница">→</a>
+</nav>
+
+<div th:fragment="empty(title, hint)" class="browse-empty"><div class="browse-empty__icon" aria-hidden="true">⌕</div><h2 th:text="${title}">Ничего не найдено</h2><p th:text="${hint}"></p><a class="button button--ghost" data-search-link th:if="${searchLinks.filtered()}" th:href="${searchLinks.reset()}">Сбросить фильтры</a></div>
+
+<div th:fragment="buildFilters" class="browse-filter-row">
+  <label class="browse-field"><span>Состояние</span><select class="select" name="status"><option value="">Все сборки</option><option value="DRAFT" th:selected="${searchLinks.value('status') == 'DRAFT'}">Черновики</option><option value="READY" th:selected="${searchLinks.value('status') == 'READY'}">Готовые</option></select></label>
+  <label class="browse-field"><span>Видимость</span><select class="select" name="visibility"><option value="">Любая</option><option value="PRIVATE" th:selected="${searchLinks.value('visibility') == 'PRIVATE'}">Приватные</option><option value="PUBLIC" th:selected="${searchLinks.value('visibility') == 'PUBLIC'}">Публичные</option></select></label>
+  <div th:replace="~{fragments/browse :: prices}"></div>
+</div>
+<div th:fragment="prices" class="browse-prices"><span>Бюджет, BYN</span><div><label class="visually-hidden" for="price-from">Цена от</label><input id="price-from" class="input" type="number" name="priceFrom" min="0" step="0.01" placeholder="от" th:value="${searchLinks.value('priceFrom')}"><span>—</span><label class="visually-hidden" for="price-to">Цена до</label><input id="price-to" class="input" type="number" name="priceTo" min="0" step="0.01" placeholder="до" th:value="${searchLinks.value('priceTo')}"></div></div>
+</body></html>

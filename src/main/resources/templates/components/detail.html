@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org" th:attr="data-page=${activePage}">
-<head>
+<head><link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title th:text="${pageTitle}">Компонент</title>
@@ -28,7 +28,7 @@
 
   <section class="detail-layout">
     <div class="detail-image">
-      <img th:src="${component.avatar}" th:alt="${component.name}">
+      <img th:src="${#lists.isEmpty(componentPhotos) ? component.avatar : componentPhotos[0].url()}" th:alt="${component.name}">
     </div>
 
     <div class="detail-box">

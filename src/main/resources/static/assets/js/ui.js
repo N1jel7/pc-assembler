@@ -632,4 +632,13 @@
   }
 
   document.addEventListener('DOMContentLoaded', enhanceBuildLivePreview);
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-photo-first], [data-photo-prev], [data-photo-next]');
+    if (!button) return;
+    const item = button.closest('.upload-item');
+    const gallery = item.parentElement;
+    if (button.hasAttribute('data-photo-first')) gallery.prepend(item);
+    else if (button.hasAttribute('data-photo-prev') && item.previousElementSibling) gallery.insertBefore(item, item.previousElementSibling);
+    else if (button.hasAttribute('data-photo-next') && item.nextElementSibling) item.nextElementSibling.after(item);
+  });
 })();

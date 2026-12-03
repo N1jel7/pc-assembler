@@ -1,17 +1,9 @@
-<!doctype html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Пользователи</title><link rel="stylesheet" th:href="@{/assets/css/styles.css}"></head>
-<body><div th:replace="~{fragments/header :: header('admin')}"></div>
-<main class="container page-shell"><h1>Пользователи</h1>
-  <p class="alert alert--error" role="alert" th:if="${formError}" th:text="${formError}"></p>
-  <p class="alert" th:if="${formSuccess}" th:text="${formSuccess}"></p>
-  <section class="panel"><div class="panel__body form">
-    <article class="account-user" th:each="user : ${users}"><div><strong th:text="${user.displayName}"></strong><p th:text="${user.email}"></p></div>
-      <form class="form-actions" method="post" th:action="@{/admin/users/{id}/role(id=${user.id})}">
-        <select class="select" name="role" aria-label="Роль"><option value="USER" th:selected="${user.role.name() == 'USER'}">USER</option><option value="ADMIN" th:selected="${user.role.name() == 'ADMIN'}">ADMIN</option></select>
-        <button class="button button--primary" type="submit" th:disabled="${!user.enabled}">Сохранить</button>
-      </form>
-    </article>
-  </div></section>
-  <h2>Все сборки</h2><p>Для управления приватными и публичными сборками открой <a th:href="@{/admin/builds}">список всех сборок</a>.</p>
+<!doctype html><html lang="ru" xmlns:th="http://www.thymeleaf.org"><head><link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Пользователи</title><link rel="stylesheet" th:href="@{/assets/css/styles.css}"></head><body><div th:replace="~{fragments/header :: header('admin')}"></div><main class="container page-shell browse-page">
+<nav class="browse-admin-nav" aria-label="Управление"><a th:href="@{/producers}">Производители</a><a th:href="@{/specification-types}">Характеристики</a><a class="is-active" th:href="@{/admin/users}">Пользователи</a><a th:href="@{/admin/builds}">Все сборки</a></nav>
+<header class="browse-heading"><div><p class="eyebrow">АДМИНИСТРИРОВАНИЕ</p><h1>Пользователи</h1><p>Найди пользователя по имени или email и настрой его роль.</p></div></header>
+<p class="alert alert--error" role="alert" th:if="${formError}" th:text="${formError}"></p><p class="alert" th:if="${formSuccess}" th:text="${formSuccess}"></p>
+<form id="browse-form" class="browse-filter-panel" data-search-form method="get" th:action="@{/admin/users}"><div th:replace="~{fragments/browse :: search('Имя или email пользователя')}"></div><div class="browse-filter-row"><label class="browse-field"><span>Роль</span><select class="select" name="role"><option value="">Все пользователи</option><option value="USER" th:selected="${role != null and role.name() == 'USER'}">Пользователи</option><option value="ADMIN" th:selected="${role != null and role.name() == 'ADMIN'}">Администраторы</option></select></label></div><p class="browse-network-error" data-search-error role="alert" hidden></p></form>
+<section data-search-results aria-label="Результаты поиска"><div class="browse-results-toolbar"><div th:replace="~{fragments/browse :: summary}"></div><label th:replace="~{fragments/browse :: sort('users')}"></label></div>
+<div class="browse-directory"><article class="browse-directory__row" th:each="user : ${users}"><div class="browse-person-icon" aria-hidden="true" th:text="${#strings.substring(user.displayName, 0, 1)}"></div><div class="browse-directory__main"><h2 data-search-title th:text="${user.displayName}"></h2><p data-search-title th:text="${user.email}"></p><span class="browse-muted" th:if="${!user.enabled}">Ожидает активации</span></div><form class="browse-role-form" method="post" th:action="@{/admin/users/{id}/role(id=${user.id})}"><label class="visually-hidden" th:for="'role-' + ${user.id}">Роль пользователя</label><select class="select" name="role" th:id="'role-' + ${user.id}" th:disabled="${!user.enabled}"><option value="USER" th:selected="${user.role.name() == 'USER'}">USER</option><option value="ADMIN" th:selected="${user.role.name() == 'ADMIN'}">ADMIN</option></select><button class="button button--ghost button--sm" type="submit" th:disabled="${!user.enabled}">Сохранить</button></form></article></div>
+<th:block th:if="${#lists.isEmpty(users)}"><div th:replace="~{fragments/browse :: empty('Пользователь не найден', 'Проверь имя или email. Можно искать по части адреса.')}"></div></th:block><nav th:replace="~{fragments/browse :: pagination}"></nav></section>
 </main><div th:replace="~{fragments/footer :: footer}"></div></body></html>

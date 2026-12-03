@@ -77,7 +77,7 @@ public class CompatibilityContext {
                                     BiFunction<BuildPart, String, Optional<T>> getter) {
         Optional<T> value = getter.apply(part, code);
         if (value.isEmpty() && reportedMissing.add(part.componentId() + ":" + code)) {
-            warning(rule, "Не удалось проверить совместимость: у «%s» не указано «%s»"
+            warning("missing-data", "Не удалось проверить совместимость: у «%s» не указано «%s»"
                     .formatted(part.name(), specNames.getOrDefault(code, code)), part);
         }
         return value;

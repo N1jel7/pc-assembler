@@ -1,111 +1,14 @@
-<!doctype html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:attr="data-page=${activePage}">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title th:text="${pageTitle}">Сборки</title>
-  <link rel="stylesheet" th:href="@{/assets/css/styles.css}">
-</head>
-<body>
-<div th:replace="~{fragments/header :: header(${activePage})}"></div>
-
-<main class="container page-shell">
-  <section class="page-hero">
-    <div>
-      <p class="eyebrow">Каталог</p>
-      <h1>Сборки</h1>
-      <p>Поиск по названию, цене.</p>
-    </div>
-    <div class="header-actions">
-      <a class="button button--primary" th:href="@{/builds/create}">+ Создать сборку</a>
-    </div>
-  </section>
-
-  <form class="toolbar toolbar--panel" method="get" th:action="@{/builds}">
-    <input class="input" type="text" name="query" placeholder="Поиск по названию..." th:value="${buildFilter.query}" style="flex:1; min-width:220px;">
-
-    <!--<select class="select" name="cpuBrand" style="min-width:180px;">
-      <option value="" th:selected="${buildFilter.processor() == null || buildFilter.processor() == ''}">CPU: любой</option>
-      <option th:each="brand : ${cpuBrandOptions}"
-              th:value="${brand}"
-              th:text="${brand}"
-              th:selected="${buildFilter.processor() == brand}">
-      </option>
-    </select>-->
-
-    <!--<select class="select" name="socket" style="min-width:180px;">
-      <option value="" th:selected="${buildFilter.socket == null || buildFilter.socket == ''}">Сокет: любой</option>
-      <option th:each="socket : ${socketOptions}"
-              th:value="${socket.value}"
-              th:text="${socket.label}"
-              th:selected="${buildFilter.socket == socket.value}">
-      </option>
-    </select>-->
-
-    <input class="input" type="number" name="priceFrom" placeholder="Цена от" th:value="${buildFilter.priceFrom()}" style="max-width:140px;">
-    <input class="input" type="number" name="priceTo" placeholder="Цена до" th:value="${buildFilter.priceTo()}" style="max-width:140px;">
-
-    <button class="button button--primary" type="submit">Найти</button>
-    <a class="button button--ghost" th:href="@{/builds}">Сбросить</a>
-  </form>
-
-  <section class="cards-grid" th:if="${not #lists.isEmpty(builds)}">
-    <article class="card card--hover" th:each="build : ${builds}">
-      <a class="card__media" th:href="@{/builds/{id}(id=${build.getBuildId()})}">
-        <img th:src="${build.avatar}" th:alt="${build.getName()}">
-      </a>
-
-      <div class="card__body">
-        <div class="card__top">
-          <div>
-            <h3><a th:href="@{/builds/{id}(id=${build.getBuildId()})}" th:text="${build.name}">Build</a></h3>
-            <div class="card__meta" th:text="${#temporals.format(build.getCreationDate(), 'dd.MM.yyyy')}">01.01.2026</div>
-          </div>
-          <span class="badge badge--green" th:text="${build.getFilledSlots()} + '/' + ${slotDefinitions.size()}">0/8</span>
-        </div>
-
-        <div class="card__stats" th:with="report=${compatibilityByBuild[build.getBuildId()]}">
-          <span class="badge">
-            Цена: <b th:text="${#numbers.formatDecimal(build.getPrice(), 0, 'COMMA', 0, 'POINT')} + ' BYN'">0 BYN</b>
-          </span>
-          <span class="badge badge--danger" th:if="${report.errors() > 0}"
-                th:text="'✕ Несовместимо: ' + ${report.errors()}">✕ Несовместимо</span>
-          <span class="badge badge--warning" th:if="${report.errors() == 0 and !report.complete()}">○ Не завершена</span>
-          <span class="badge badge--green" th:if="${report.errors() == 0 and report.complete()}">✓ Совместима</span>
-        </div>
-
-        <div class="card__actions">
-          <a class="button button--ghost button--sm" th:href="@{/builds/{id}(id=${build.getBuildId()})}">Подробнее</a>
-          <a th:if="${isAdmin or (currentUserId != null and currentUserId == build.ownerId)}" class="button button--ghost button--sm" th:href="@{/builds/{id}/edit(id=${build.getBuildId()})}">Изменить</a>
-        </div>
-      </div>
-    </article>
-  </section>
-
-  <div class="empty-state" th:if="${#lists.isEmpty(builds)}">
-    Сборки не найдены.
+<!doctype html><html lang="ru" xmlns:th="http://www.thymeleaf.org"><head><link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Сборки · PC ASSEMBLER</title><link rel="stylesheet" th:href="@{/assets/css/styles.css}"></head><body>
+<div th:replace="~{fragments/header :: header('builds')}"></div><main class="container page-shell browse-page">
+<header class="browse-heading"><div><p class="eyebrow">ИДЕИ ДЛЯ ТВОЕГО ПК</p><h1>Публичные сборки</h1><p>Найди подходящую конфигурацию или собери свою с нуля.</p></div><a class="button button--primary" th:href="@{/builds/create}">＋ Собрать свой ПК</a></header>
+<form id="browse-form" class="browse-filter-panel" data-search-form method="get" th:action="@{/builds}"><div th:replace="~{fragments/browse :: search('Название сборки или деталь внутри — например, RTX 4070')}"></div><div class="browse-filter-row"><label class="browse-field"><span>Платформа процессора</span><select name="processor" class="select"><option value="">Любая</option><option th:each="brand : ${cpuBrandOptions}" th:value="${brand}" th:text="${brand}" th:selected="${buildFilter.processor == brand}"></option></select></label><div th:replace="~{fragments/browse :: prices}"></div></div><p class="browse-network-error" data-search-error role="alert" hidden></p></form>
+<section data-search-results aria-label="Результаты поиска"><div class="browse-results-toolbar"><div th:replace="~{fragments/browse :: summary}"></div><label th:replace="~{fragments/browse :: sort('builds')}"></label></div>
+<div class="browse-grid"><article class="browse-card" th:each="build : ${builds}" th:with="report=${compatibilityByBuild[build.buildId]}">
+  <a class="browse-card__image" th:href="@{/builds/{id}(id=${build.buildId})}"><div th:replace="~{fragments/images :: cover(${build})}"></div><span class="browse-card__category">Публичная сборка</span></a>
+  <div class="browse-card__body"><p class="browse-card__brand" th:text="${#temporals.format(build.creationDate, 'dd.MM.yyyy')}"></p><h2><a data-search-title th:href="@{/builds/{id}(id=${build.buildId})}" th:text="${build.name}"></a></h2>
+    <span class="browse-fit" th:if="${report.errors() == 0 and report.complete()}">✓ Совместима</span><span class="browse-fit is-warning" th:if="${report.errors() == 0 and !report.complete()}">○ Не завершена</span><span class="browse-fit is-error" th:if="${report.errors() > 0}" th:text="'✕ Несовместимо: ' + ${report.errors()}"></span>
+    <div class="browse-card__price" th:text="${#numbers.formatDecimal(build.price, 1, 'WHITESPACE', 2, 'COMMA')} + ' BYN'"></div><div class="browse-card__actions"><a class="button button--ghost button--sm" th:href="@{/builds/{id}(id=${build.buildId})}">Смотреть сборку ↗</a><a class="browse-text-link" th:if="${isAdmin or (currentUserId != null and currentUserId == build.ownerId)}" th:href="@{/builds/{id}/edit(id=${build.buildId})}">Изменить</a></div>
   </div>
-
-  <div class="pagination" th:if="${totalPages > 1}">
-    <a th:if="${currentPage > 1}"
-       th:href="@{/builds(page=${currentPage - 1}, query=${buildFilter.query}, cpuBrand=${buildFilter.processor()}, priceMin=${buildFilter.priceFrom()}, priceMax=${buildFilter.priceTo()})}">
-      ←
-    </a>
-
-    <a th:each="p : ${#numbers.sequence(1, totalPages)}"
-       th:classappend="${p == currentPage} ? ' is-active'"
-       th:text="${p}"
-       th:href="@{/builds(page=${p}, query=${buildFilter.query}, cpuBrand=${buildFilter.processor()}, priceMin=${buildFilter.priceFrom()}, priceMax=${buildFilter.priceTo()})}">
-    </a>
-
-    <a th:if="${currentPage < totalPages}"
-       th:href="@{/builds(page=${currentPage + 1}, query=${buildFilter.query}, cpuBrand=${buildFilter.processor()}, priceMin=${buildFilter.priceFrom()}, priceMax=${buildFilter.priceTo()})}">
-      →
-    </a>
-  </div>
-</main>
-
-<div th:replace="~{fragments/footer :: footer}"></div>
-<script th:src="@{/assets/js/ui.js}"></script>
-</body>
-</html>
+</article></div>
+<th:block th:if="${#lists.isEmpty(builds)}"><div th:replace="~{fragments/browse :: empty('Подходящих сборок пока нет', 'Попробуй изменить запрос или бюджет. Свою сборку можно создать в конфигураторе.')}"></div></th:block><nav th:replace="~{fragments/browse :: pagination}"></nav></section>
+</main><div th:replace="~{fragments/footer :: footer}"></div></body></html>

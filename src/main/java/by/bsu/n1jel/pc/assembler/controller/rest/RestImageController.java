@@ -25,6 +25,14 @@ public class RestImageController {
     private final BuildService buildService;
     private final ProducerService producerService;
 
+    private final by.bsu.n1jel.pc.assembler.service.GalleryService galleries;
+
+    @PostMapping("/builds/{id}/order")
+    public java.util.List<ImageInfoResponseDto> reorderBuild(@PathVariable Long id, @RequestBody java.util.List<Long> ids) {
+        galleries.reorderBuild(id, ids);
+        return buildService.getBuildById(id).getImages();
+    }
+
     @Operation(
             summary = "Get image by id",
             description = "Return encoded string"

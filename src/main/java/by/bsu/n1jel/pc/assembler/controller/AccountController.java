@@ -1,6 +1,9 @@
 package by.bsu.n1jel.pc.assembler.controller;
 
 import by.bsu.n1jel.pc.assembler.entity.enums.Role;
+import by.bsu.n1jel.pc.assembler.entity.enums.BuildStatus;
+import by.bsu.n1jel.pc.assembler.entity.enums.BuildVisibility;
+import by.bsu.n1jel.pc.assembler.dto.request.search.BuildFilterRequestDto;
 import by.bsu.n1jel.pc.assembler.exception.InvalidRequestException;
 import by.bsu.n1jel.pc.assembler.repository.BuildRepository;
 import by.bsu.n1jel.pc.assembler.security.CurrentUser;
@@ -39,9 +42,15 @@ public class AccountController {
     }
 
     @GetMapping("/account")
-    public String account(Model model) {
+    public String account(@ModelAttribute BuildFilterRequestDto buildFilter, @RequestParam(required = false) BuildStatus status,
+                          @RequestParam(required = false) BuildVisibility visibility, @RequestParam(defaultValue = "1") int page, Model model) {
         model.addAttribute("profile", current.required());
-        model.addAttribute("myBuilds", builds.getMyBuilds());
+        var result = builds.searchMyBuilds(buildFilter, status, visibility, page);
+        model.addAttribute("buildFilter", buildFilter);
+        model.addAttribute("myBuilds", result.getContent());
+        model.addAttribute("status", status);
+        model.addAttribute("visibility", visibility);
+        paging(model, result);
         return "account/profile";
     }
 
@@ -60,14 +69,24 @@ public class AccountController {
     }
 
     @GetMapping("/admin/users")
-    public String users(Model model) {
-        model.addAttribute("users", accounts.listUsers());
+    public String users(@RequestParam(defaultValue = "") String query, @RequestParam(required = false) Role role,
+                        @RequestParam(defaultValue = "newest") String sort, @RequestParam(defaultValue = "1") int page, Model model) {
+        var result = accounts.searchUsers(query, role, sort, page);
+        model.addAttribute("users", result.getContent());
+        model.addAttribute("role", role);
+        paging(model, result);
         return "account/users";
     }
 
     @GetMapping("/admin/builds")
-    public String allBuilds(Model model) {
-        model.addAttribute("builds", builds.getAllBuilds());
+    public String allBuilds(@ModelAttribute BuildFilterRequestDto buildFilter, @RequestParam(required = false) BuildStatus status,
+                           @RequestParam(required = false) BuildVisibility visibility, @RequestParam(defaultValue = "1") int page, Model model) {
+        var result = builds.searchAllBuilds(buildFilter, status, visibility, page);
+        model.addAttribute("builds", result.getContent());
+        model.addAttribute("buildFilter", buildFilter);
+        model.addAttribute("status", status);
+        model.addAttribute("visibility", visibility);
+        paging(model, result);
         return "account/builds";
     }
 
@@ -78,5 +97,11 @@ public class AccountController {
             flash.addFlashAttribute("formSuccess", "Роль изменена. Пользователю потребуется войти заново.");
         } catch (InvalidRequestException ex) { flash.addFlashAttribute("formError", ex.getMessage()); }
         return "redirect:/admin/users";
+    }
+
+    private void paging(Model model, org.springframework.data.domain.Page<?> result) {
+        model.addAttribute("currentPage", result.getNumber() + 1);
+        model.addAttribute("totalPages", result.getTotalPages());
+        model.addAttribute("totalElements", result.getTotalElements());
     }
 }

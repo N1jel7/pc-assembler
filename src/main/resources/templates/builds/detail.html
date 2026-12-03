@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org" th:attr="data-page=${activePage}">
-<head>
+<head><link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title th:text="${pageTitle}">Сборка</title>
@@ -24,7 +24,7 @@
 
   <section class="detail-layout">
     <div class="detail-image">
-      <img th:src="${build.avatar}" th:alt="${build.name}">
+      <div th:replace="~{fragments/images :: cover(${build})}"></div>
     </div>
 
     <div class="detail-box">
@@ -33,19 +33,19 @@
 
       <div class="detail-grid">
         <div class="info-tile"><span>Общая цена</span><strong th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' BYN'">0 BYN</strong></div>
-        <div class="info-tile"><span>Компонентов</span><strong th:text="${#lists.size(buildItems)} + '/' + ${maxComponentTypeAmount}">0/8</strong></div>
+        <div class="info-tile"><span>Основные компоненты</span><strong th:text="${workspace.selectedRequired()} + '/' + ${workspace.totalRequired()}">0/6</strong></div>
         <div class="info-tile"><span>Фото</span><strong th:text="${#lists.size(buildPhotos)}">0</strong></div>
         <div class="info-tile"><span>Статус</span>
-          <strong th:text="${compatibility.errors() > 0 ? 'Есть несовместимости'
-                           : (!compatibility.complete() ? 'Не завершена' : 'Совместима')}">Совместима</strong>
+          <strong th:text="${build.status.name() == 'DRAFT' ? 'Черновик' : 'Готова'}">Готова</strong>
         </div>
       </div>
     </div>
   </section>
 
-  <div style="margin-top:18px;">
+  <div style="margin-top:18px;" th:if="${build.status.name() == 'READY'}">
     <section th:replace="~{fragments/compatibility :: report(${compatibility})}"></section>
   </div>
+  <div class="alert" th:if="${build.status.name() == 'DRAFT'}">Это черновик. Можно продолжить подбор в конфигураторе — комплектность проверим при завершении.</div>
 
   <section style="margin-top:18px;">
     <div class="page-hero">

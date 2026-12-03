@@ -1,0 +1,29 @@
+<!doctype html><html lang="ru" xmlns:th="http://www.thymeleaf.org"><body>
+<article th:fragment="slot(slot, partition, byComponent)" class="cfg-row"
+         th:with="slotIssues=${partition != null ? byComponent[partition.componentId] : null},
+                  hasError=${slotIssues != null and slotIssues.?[severity().name() == 'ERROR'].size() > 0}"
+         th:classappend="${hasError ? 'slot-card--error' : ''}"
+         th:attr="data-type-id=${slot.id},data-type-code=${slot.code},data-type-name=${slot.name}">
+  <div class="cfg-row__icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <g th:if="${slot.code != null and slot.code.name() == 'CPU'}"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/></g>
+    <g th:if="${slot.code != null and slot.code.name() == 'RAM'}"><rect x="2" y="7" width="20" height="9" rx="1"/><path d="M5 10h3v3H5zm6 0h3v3h-3zm6 0h2v3h-2M5 16v3m4-3v3m6-3v3m4-3v3"/></g>
+    <g th:if="${slot.code != null and slot.code.name() == 'GPU'}"><rect x="2" y="6" width="19" height="11" rx="2"/><circle cx="9" cy="11.5" r="3"/><path d="M21 5v15M4 17v2h9v-2m3-8h2m-2 4h2"/></g>
+    <g th:if="${slot.code != null and slot.code.name() == 'CASE'}"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M9 6h6M9 9h6"/><circle cx="12" cy="17" r="1"/></g>
+    <g th:if="${slot.code == null or (slot.code.name() != 'CPU' and slot.code.name() != 'RAM' and slot.code.name() != 'GPU' and slot.code.name() != 'CASE')}"><rect x="4" y="3" width="16" height="18" rx="2"/><rect x="8" y="7" width="8" height="7" rx="1"/><path d="M8 17h3m3 0h2M4 9H2m2 6H2m18-6h2m-2 6h2"/></g>
+  </svg></div>
+  <div class="cfg-row__content"><h3 th:text="${slot.name}"></h3>
+    <div class="cfg-row__selection" data-selection>
+      <a th:if="${partition != null}" th:href="@{/components/{id}(id=${partition.componentId})}" th:text="${partition.componentName}"></a>
+      <label class="cfg-qty" th:if="${partition != null and !partition.fixedQuantity}">Количество
+        <input type="number" th:aria-label="${'Количество: ' + slot.name}" th:name="${'quantities[' + partition.buildPartitionId + ']'}" th:attr="data-quantity=${partition.buildPartitionId},min=${partition.minQuantity},max=${partition.maxQuantity}" th:value="${partition.quantity}">
+      </label>
+      <p th:if="${partition == null}" class="cfg-row__empty" th:text="${slot.code != null and slot.code.name() == 'CPU_COOLER' ? 'При необходимости — если нет боксового кулера' : 'Компонент пока не выбран'}"></p>
+    </div>
+    <ul class="cfg-row__issues" data-slot-issues><li th:each="issue : ${slotIssues}" th:if="${issue.severity().name() == 'ERROR'}" th:text="${issue.message()}"></li></ul>
+  </div>
+  <div class="cfg-row__actions" data-row-actions>
+    <strong th:if="${partition != null}" th:text="${partition.subtotal} + ' BYN'"></strong>
+    <button class="cfg-choose" data-choose type="button"><span aria-hidden="true" th:text="${partition == null ? '+' : '↻'}">+</span><span th:text="${partition == null ? 'Выбрать' : 'Заменить'}"></span></button>
+  </div>
+</article>
+</body></html>

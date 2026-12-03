@@ -22,8 +22,10 @@ public interface BuildMapper {
 
     @Mapping(target = "partitions", source = "buildPartitions")
     @Mapping(target = "ownerId", source = "owner.id")
+    @Mapping(target = "ownerName", source = "owner.displayName")
     @Mapping(target = "buildId", source = "id")
     @Mapping(target = "avatar", source = "build", qualifiedByName = "getDefaultAvatar")
+    @Mapping(target = "coverImages", source = "build", qualifiedByName = "getCoverImages")
     @Mapping(target = "images", source = "images", qualifiedByName = "getImages")
     BuildInfoResponseDto mapToResponseDto(Build build);
 
@@ -54,6 +56,8 @@ public interface BuildMapper {
     @Mapping(target = "buildPartitions", ignore = true)
     @Mapping(target = "creationDate", ignore = true)
     @Mapping(target = "owner", ignore = true)
+    @Mapping(target = "status", ignore = true)
+    @Mapping(target = "draftKey", ignore = true)
     Build updateBuild(@MappingTarget Build build, BuildEditRequestDto requestDto);
 
     @Named("getComponentTypeName")
@@ -89,7 +93,25 @@ public interface BuildMapper {
 
     @Named("getDefaultAvatar")
     default String getDefaultAvatar(Build build) {
+        if (!build.getImages().isEmpty()) return ImageUrlUtil.url(build.getImages().getFirst().getId());
         return DefaultImageUtil.buildAvatar(build.getName());
+    }
+
+    @Named("getCoverImages")
+    default List<String> getCoverImages(Build build) {
+        if (!build.getImages().isEmpty()) return List.of();
+        var priority = List.of(by.bsu.n1jel.pc.assembler.entity.enums.ComponentTypeCode.CASE,
+                by.bsu.n1jel.pc.assembler.entity.enums.ComponentTypeCode.GPU,
+                by.bsu.n1jel.pc.assembler.entity.enums.ComponentTypeCode.CPU);
+        return build.getBuildPartitions().stream().map(BuildPartition::getComponent)
+                .filter(java.util.Objects::nonNull).distinct()
+                .sorted(java.util.Comparator.comparingInt(c -> {
+                    int index = priority.indexOf(c.getComponentType().getCode());
+                    return index < 0 ? 99 : index;
+                })).limit(3)
+                .map(c -> c.getImages().isEmpty()
+                        ? DefaultImageUtil.componentAvatar(c.getComponentType().getName(), c.getName())
+                        : ImageUrlUtil.url(c.getImages().getFirst().getId())).toList();
     }
 
     @Named("getBuildId")

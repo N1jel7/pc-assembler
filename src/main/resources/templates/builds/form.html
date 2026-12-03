@@ -1,253 +1,92 @@
 <!doctype html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:attr="data-page=${activePage}">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title th:text="${pageTitle}">Сборка</title>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head><link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <title>Собрать ПК · PC ASSEMBLER</title>
   <link rel="stylesheet" th:href="@{/assets/css/styles.css}">
+  <link rel="stylesheet" th:href="@{/assets/css/configurator.css}">
 </head>
 <body>
-<div th:replace="~{fragments/header :: header(${activePage})}"></div>
+<div th:replace="~{fragments/header :: header('builds')}"></div>
+<main class="container page-shell configurator" data-configurator th:attr="data-build-id=${buildId}">
+  <h1 class="sr-only">Конфигуратор ПК</h1>
+  <noscript><div class="alert">Для автосохранения и выбора компонентов включи JavaScript в браузере.</div></noscript>
+  <nav class="cfg-breadcrumbs" aria-label="Навигация"><a th:href="@{/account}">Мои сборки</a><span aria-hidden="true">/</span><span>Конфигуратор</span></nav>
+  <header class="cfg-heading">
+    <div><p class="eyebrow">ТВОЙ ПК. ТВОИ ПРАВИЛА.</p>
+      <label class="sr-only" for="build-name">Название сборки</label>
+      <div class="cfg-name"><input id="build-name" maxlength="255" th:value="${mode == 'edit' ? build.name : 'Моя сборка'}" autocomplete="off" aria-label="Название сборки"><span aria-hidden="true">✎</span></div>
+      <p class="cfg-subtitle">Выбирай детали. Мы проверим совместимость и сохраним всё за тебя.</p>
+    </div>
+    <div class="cfg-save"><span class="cfg-save__dot"></span><span data-save-status role="status" aria-live="polite" th:text="${mode == 'edit' ? 'Изменения сохранены' : 'Черновик ещё не создан'}"></span><button class="cfg-text-button" data-retry hidden type="button">Повторить</button></div>
+  </header>
+  <div class="cfg-steps" aria-label="Этапы сборки"><span class="is-current"><b>01</b> Компоненты</span><i></i><span><b>02</b> Проверка</span><i></i><span><b>03</b> Готовый ПК</span></div>
 
-<main class="container page-shell">
-  <section class="page-hero">
-    <div>
-      <p class="eyebrow" th:text="${mode == 'create' ? 'Создание' : 'Редактирование'}">Создание</p>
-      <h1 th:text="${pageTitle}">Сборка</h1>
-      <p>Имя сборки и компоненты по слотам.</p>
+  <div class="cfg-layout">
+    <div class="cfg-main">
+      <section class="cfg-components" aria-labelledby="components-title">
+        <div class="cfg-section-head"><div><h2 id="components-title">Основа твоего ПК</h2><p>Начни с процессора или любой другой детали.</p></div><span class="cfg-tag">Подбор по совместимости</span></div>
+        <div class="cfg-rows">
+          <th:block th:each="slot : ${primarySlots}"><article th:replace="~{fragments/configurator :: slot(${slot}, ${partitionsByType[slot.id]}, ${issuesByComponent})}"></article></th:block>
+        </div>
+      </section>
+      <details class="cfg-extras"><summary>Дополнительные компоненты <span>HDD, вентиляторы и другие детали</span></summary>
+        <div class="cfg-rows"><th:block th:each="slot : ${extraSlots}"><article th:replace="~{fragments/configurator :: slot(${slot}, ${partitionsByType[slot.id]}, ${issuesByComponent})}"></article></th:block></div>
+      </details>
+      <details class="cfg-extras cfg-photos"><summary>Фотографии сборки <span>Добавь, когда ПК будет готов</span></summary>
+        <div class="cfg-photos__body"><p class="cfg-muted" data-photo-hint>Сначала выбери компонент, чтобы создать черновик.</p>
+          <label class="button button--ghost" for="build-photos">＋ Добавить фотографии</label>
+          <input id="build-photos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="sr-only">
+          <p class="cfg-muted">До 5 фотографий, не больше 5 МБ каждая. Первое фото станет обложкой. Без фото обложка собирается из выбранных деталей.</p>
+          <div class="cfg-photo-list" data-photos></div>
+        </div>
+      </details>
     </div>
 
-    <div class="header-actions">
-      <a class="button button--ghost" th:href="@{/builds}">← Назад</a>
-
-      <form th:if="${mode == 'edit'}"
-            th:action="@{'/builds/' + ${buildId} + '/delete'}"
-            method="post">
-        <button class="button button--danger" type="submit"
-                onclick="return confirm('Удалить сборку?')">Удалить</button>
-      </form>
-    </div>
-  </section>
-
-  <form class="form-grid"
-        data-build-form
-        th:object="${buildForm}"
-        th:action="${mode == 'create' ? '/builds/create' : '/builds/' + buildId + '/edit'}"
-        method="post"
-        enctype="multipart/form-data">
-
-    <section class="panel">
-      <div class="panel__head">
-        <div>
-          <h2 class="panel__title">Поля сборки</h2>
-          <p class="panel__subtitle">Сначала задай название, потом наполни слоты.</p>
-        </div>
-      </div>
-
-      <div class="panel__body form">
-        <div class="field">
-          <label for="build-name">Название сборки</label>
-          <input class="input" id="build-name" type="text" th:field="*{name}" required>
-        </div>
-        <div class="field">
-          <label for="build-visibility">Кто может видеть сборку</label>
-          <select class="select" id="build-visibility" th:field="*{visibility}">
-            <option value="PRIVATE">Приватная — только я и администратор</option>
-            <option value="PUBLIC">Публичная — доступна всем по ссылке и в каталоге</option>
-          </select>
-          <small>Настройка распространяется и на фотографии сборки.</small>
-        </div>
-
-        <div class="detail-grid">
-          <div class="info-tile">
-            <span>Общая цена</span>
-            <strong id="build-preview-total-text" th:text="${totalPrice}">0 BYN</strong>
-          </div>
-          <div class="info-tile">
-            <span>Заполнено слотов</span>
-            <strong id="build-preview-filled-text" th:text="${filledSlots} + '/' + ${slotDefinitions.size()}">0/0</strong>
-          </div>
-        </div>
-
-        <div th:replace="~{fragments/images :: uploader('Фотографии сборки',
-             'До ' + ${maxImages} + ' фото готовой сборки, показываются на её странице.',
-             ${existingImages}, ${maxImages})}"></div>
-
-        <div class="form-actions">
-          <button class="button button--primary" type="submit">Сохранить</button>
-          <a class="button button--ghost" th:href="@{/builds}">Отмена</a>
-        </div>
-      </div>
-    </section>
-
-    <aside class="panel">
-      <div class="panel__head">
-        <div>
-          <h2 class="panel__title">Предпросмотр</h2>
-          <p class="panel__subtitle">Название и итог обновляются на лету.</p>
-        </div>
-      </div>
-
-      <div class="panel__body">
-        <div class="preview-box">
-          <img id="build-preview-avatar"
-               th:src="${defaultAvatar}"
-               alt="Preview">
-
-          <div class="preview-box__body">
-            <strong id="build-preview-name"
-                    th:text="${buildForm.name != null && !buildForm.name.isBlank() ? buildForm.name : 'Новая сборка'}">
-              Новая сборка
-            </strong>
-
-            <div class="card__meta">
-              Заполнено: <b id="build-preview-filled" th:text="${filledSlots} + '/' + ${slotDefinitions.size()}">0/0</b>
-            </div>
-
-            <div class="card__stats">
-              <span class="badge">
-                Итого: <b id="build-preview-total" th:text="${totalPrice}">0 BYN</b>
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
+    <aside class="cfg-sidebar" aria-label="Сводка сборки">
+      <section class="cfg-summary">
+        <div class="cfg-summary__top"><span>ТВОЯ СБОРКА</span><span class="cfg-tag" data-build-status>Черновик</span></div>
+        <p class="cfg-price-label">Общая стоимость</p><div class="cfg-price"><strong data-total>0</strong><span>BYN</span></div>
+        <p class="cfg-muted">Стоимость выбранных компонентов</p>
+        <div class="cfg-progress-head"><span>Основные компоненты</span><strong data-progress-label>0 из 6</strong></div>
+        <progress class="cfg-progress" data-progress value="0" max="6" aria-label="Обязательные компоненты"></progress>
+        <p class="cfg-muted" data-progress-hint>Каждая выбранная деталь — на шаг ближе к твоему ПК.</p>
+        <div class="cfg-health" data-health><span class="cfg-health__icon" aria-hidden="true">◇</span><div><strong data-health-title>Всё начинается с первой детали</strong><p data-health-text>Совместимость проверяется по мере выбора.</p></div></div>
+        <ul class="cfg-summary-issues" data-summary-issues></ul>
+        <button class="button button--primary cfg-finish" data-finish type="button">Завершить сборку <span aria-hidden="true">→</span></button>
+        <p class="cfg-summary__note" data-draft-note>Черновик сохранится после первого выбора. Ты сможешь вернуться к нему в кабинете.</p>
+        <a class="cfg-detail-link" data-detail-link th:href="${buildId != null ? '/builds/' + buildId : '/account'}" th:hidden="${buildId == null}">Открыть страницу сборки ↗</a>
+      </section>
+      <div class="cfg-help"><span aria-hidden="true">✦</span><p>Можно собирать в своём темпе.<br>Необязательные детали не мешают завершить сборку.</p></div>
     </aside>
+  </div>
 
-    <div style="grid-column: 1 / -1;" th:if="${mode == 'edit'}">
-      <section th:replace="~{fragments/compatibility :: report(${compatibility})}"></section>
+  <div class="cfg-toast" data-toast role="alert" hidden></div>
+
+  <dialog class="cfg-picker" data-picker aria-labelledby="picker-title">
+    <div class="cfg-picker__head"><div><p class="eyebrow">ДОБАВИТЬ В СБОРКУ</p><h2 id="picker-title">Выбор компонента</h2></div><button class="cfg-icon-button" data-close-picker type="button" aria-label="Закрыть выбор компонентов">✕</button></div>
+    <form class="cfg-search" data-picker-search><label class="sr-only" for="picker-query">Поиск компонентов</label><input class="input" id="picker-query" type="search" placeholder="Название или модель…" autocomplete="off"><button class="button button--ghost" type="submit">Найти</button></form>
+    <p class="cfg-picker__hint" data-picker-hint>Детали с известными конфликтами отмечены отдельно.</p>
+    <div class="cfg-picker__results" data-picker-results aria-live="polite"></div>
+    <div class="cfg-picker__footer"><button class="button button--ghost button--sm" data-picker-prev type="button">← Назад</button><span data-picker-page></span><button class="button button--ghost button--sm" data-picker-next type="button">Далее →</button></div>
+  </dialog>
+
+  <dialog class="cfg-completion" data-completion aria-labelledby="completion-title">
+    <button class="cfg-icon-button cfg-completion__close" data-close-completion type="button" aria-label="Закрыть проверку">✕</button>
+    <span class="cfg-completion__symbol" aria-hidden="true" data-completion-symbol>✓</span>
+    <p class="eyebrow">ПОСЛЕДНИЙ ШАГ</p><h2 id="completion-title">Проверим твою сборку</h2>
+    <p class="cfg-muted" data-completion-description></p>
+    <ul class="cfg-checklist" data-completion-issues></ul>
+    <div data-completion-options>
+      <p class="cfg-visibility-label">Кто сможет её видеть?</p>
+      <label class="cfg-visibility"><input type="radio" name="completionVisibility" value="PRIVATE" checked><span><strong>Только я</strong><small>Останется в личном кабинете</small></span><span aria-hidden="true">◈</span></label>
+      <label class="cfg-visibility"><input type="radio" name="completionVisibility" value="PUBLIC"><span><strong>Поделиться со всеми</strong><small>Появится в каталоге, можно отправить ссылку</small></span><span aria-hidden="true">◎</span></label>
+      <button class="button button--primary cfg-finish" data-confirm-finish type="button">Готово, завершить сборку</button>
     </div>
-
-    <section style="grid-column: 1 / -1;">
-      <div class="page-hero">
-        <div>
-          <p class="eyebrow">Слоты сборки</p>
-          <h2 style="margin:0;">Компоненты по типам</h2>
-          <p th:if="${mode == 'create'}">
-            Сначала сохрани сборку, затем сможешь привязывать компоненты к слотам.
-          </p>
-        </div>
-      </div>
-
-      <div class="alert" th:if="${mode == 'create'}">
-        В режиме создания слоты пока пустые. После сохранения сборки откроется редактирование.
-      </div>
-
-      <div class="slot-grid" th:if="${mode == 'edit'}">
-        <article class="slot-card js-build-slot"
-                 th:each="slot : ${slotDefinitions}"
-                 th:with="partition=${partitionsByType[slot.id]},
-                          slotIssues=${partition != null ? issuesByComponent[partition.componentId] : null},
-                          slotHasError=${slotIssues != null and slotIssues.?[severity().name() == 'ERROR'].size() > 0}"
-                 th:classappend="${slotHasError ? 'slot-card--error' : (slotIssues != null ? 'slot-card--warning' : '')}"
-                 th:attr="data-slot-id=${slot.id},
-                    data-partition-id=${partition != null ? partition.buildPartitionId : ''},
-                    data-component-type-id=${slot.id},
-                    data-fixed=${partition != null ? partition.fixedQuantity : false},
-                    data-has-component=${partition != null && partition.componentId != null},
-                    data-component-price=${partition != null && partition.componentPrice != null ? partition.componentPrice : 0},
-                    data-quantity=${partition != null && partition.quantity != null ? partition.quantity : 1}">
-
-          <div class="slot-card__head">
-            <div>
-              <h3 th:text="${slot.name}">Slot</h3>
-              <div class="card__meta">Слот компонента</div>
-            </div>
-            <span class="badge badge--accent" th:text="${slot.name}">Type</span>
-          </div>
-
-          <div class="slot-card__body">
-            <a class="slot-selected slot-selected--link"
-               th:if="${partition != null && partition.componentId != null}"
-               th:href="@{/components/{id}(id=${partition.componentId})}">
-              <img th:src="${partition.componentImage}" th:alt="${partition.componentName}">
-              <div>
-                <strong th:text="${partition.componentName}">Component</strong>
-                <div class="card__meta" th:text="${partition.producerName}">Producer</div>
-                <div class="card__meta">
-                  Цена: <b th:text="${partition.componentPrice}">0</b>
-                </div>
-                <div class="card__meta">
-                  Количество: <b class="js-slot-qty-label" th:text="${partition.quantity}">1</b>
-                </div>
-                <div class="card__meta">
-                  Сумма: <b class="js-slot-subtotal" th:text="${partition.subtotal}">0</b>
-                </div>
-              </div>
-            </a>
-
-            <a class="slot-empty slot-selected--link"
-               th:if="${partition == null || partition.componentId == null}"
-               th:href="@{/components/select(buildId=${buildId}, componentType=${slot.id}, returnUrl=${returnUrl})}">
-              Компонент не выбран. Нажмите, чтобы выбрать.
-            </a>
-
-            <ul th:replace="~{fragments/compatibility :: slotIssues(${slotIssues})}"></ul>
-
-            <div class="qty-box" th:if="${partition != null}">
-              <label style="min-width:92px; color:var(--muted);"
-                     th:for="${'qty-' + partition.buildPartitionId}">Кол-во</label>
-              <input class="input js-slot-qty"
-                     type="number"
-                     th:id="${'qty-' + partition.buildPartitionId}"
-                     th:name="${'quantities[' + partition.buildPartitionId + ']'}"
-                     th:attr="min=${partition.minQuantity != null ? partition.minQuantity : 1},
-                        max=${partition.maxQuantity != null ? partition.maxQuantity : 1},
-                        value=${partition.quantity != null ? partition.quantity : 1}"
-                     th:disabled="${partition.fixedQuantity}">
-              <span class="card__meta" th:unless="${partition.fixedQuantity}">сохраняется кнопкой «Сохранить»</span>
-            </div>
-
-            <div class="form-actions">
-              <a class="button button--primary button--sm"
-                 th:href="@{/components/select(buildId=${buildId}, componentType=${slot.id}, returnUrl=${returnUrl})}">
-    <span th:text="${partition != null && partition.componentId != null ? 'Изменить компонент' : 'Выбрать компонент'}">
-      Выбрать компонент
-    </span>
-              </a>
-
-              <button class="button button--danger button--sm"
-                      type="submit"
-                      th:if="${partition != null}"
-                      th:form="${'delete-partition-form-' + partition.buildPartitionId}">
-                Удалить
-              </button>
-            </div>
-          </div>
-        </article>
-      </div>
-
-      <div class="slot-grid" th:if="${mode == 'create'}">
-        <article class="slot-card" th:each="slot : ${slotDefinitions}">
-          <div class="slot-card__head">
-            <div>
-              <h3 th:text="${slot.name}">Slot</h3>
-              <div class="card__meta">Слот компонента</div>
-            </div>
-            <span class="badge badge--accent" th:text="${slot.name()}">Type</span>
-          </div>
-
-          <div class="slot-card__body">
-            <div class="slot-empty">
-              После сохранения сборки здесь можно будет выбрать компонент.
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-  </form>
+    <button class="button button--ghost cfg-finish" data-continue type="button">Продолжить подбор</button>
+  </dialog>
 </main>
-
-<th:block th:if="${mode == 'edit'}" th:each="slot : ${slotDefinitions}">
-  <form th:if="${partitionsByType[slot.id] != null}"
-        th:id="${'delete-partition-form-' + partitionsByType[slot.id].buildPartitionId}"
-        th:action="@{/builds/{buildId}/partitions/delete/{buildPartitionId}(buildId=${buildId}, buildPartitionId=${partitionsByType[slot.id].buildPartitionId})}"
-        method="post"
-        style="display:none;">
-  </form>
-</th:block>
-
 <div th:replace="~{fragments/footer :: footer}"></div>
-<script th:src="@{/assets/js/ui.js}"></script>
-</body>
-</html>
+<script th:src="@{/assets/js/configurator.js}" defer></script>
+</body></html>

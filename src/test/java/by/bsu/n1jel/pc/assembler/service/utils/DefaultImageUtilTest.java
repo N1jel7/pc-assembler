@@ -34,10 +34,20 @@ class DefaultImageUtilTest {
 
     @Test
     void longSubtitleIsSplitIntoSeveralLines() {
-        String shortSvg = decode(DefaultImageUtil.componentAvatar("CPU", "Ryzen 5"));
-        String longSvg = decode(DefaultImageUtil.componentAvatar("CPU", "AMD Ryzen 9 7950X3D Sixteen Core Processor"));
+        String shortSvg = decode(DefaultImageUtil.producerAvatar("Brand", "Short"));
+        String longSvg = decode(DefaultImageUtil.producerAvatar("Brand", "A very long country description that needs several lines"));
 
         assertThat(countTextNodes(longSvg)).isGreaterThan(countTextNodes(shortSvg));
+    }
+
+    @Test
+    void categoryPlaceholderIsConsistentAndEscapesLabels() {
+        assertThat(DefaultImageUtil.componentAvatar("Процессор", "Intel"))
+                .isEqualTo(DefaultImageUtil.componentAvatar("Процессор", "AMD"));
+        assertThat(DefaultImageUtil.componentAvatar("Видеокарта", "GPU"))
+                .isNotEqualTo(DefaultImageUtil.componentAvatar("Процессор", "CPU"));
+        assertThat(decode(DefaultImageUtil.componentAvatar("<script>", null)))
+                .contains("&lt;script&gt;").doesNotContain("<script>");
     }
 
     @Test

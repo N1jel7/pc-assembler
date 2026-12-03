@@ -1,74 +1,8 @@
-<!doctype html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:attr="data-page=${activePage}">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title th:text="${pageTitle}">Типы характеристик</title>
-  <link rel="stylesheet" th:href="@{/assets/css/styles.css}">
-</head>
-<body>
-<div th:replace="~{fragments/header :: header(${activePage})}"></div>
-
-<main class="container page-shell">
-  <section class="page-hero">
-    <div>
-      <p class="eyebrow">Каталог</p>
-      <h1>Типы характеристик</h1>
-      <p>Список текстовых типов характеристик с поиском и пагинацией.</p>
-    </div>
-    <div class="header-actions">
-      <a class="button button--primary" th:href="@{/specification-types/create}">+ Новый тип</a>
-    </div>
-  </section>
-
-  <form class="toolbar toolbar--panel" method="get" th:action="@{/specification-types}">
-    <input class="input" type="text" name="query" placeholder="Поиск по названию или описанию..." th:value="${specificationTypeFilter.query}" style="flex:1; min-width:220px;">
-    <button class="button button--primary" type="submit">Найти</button>
-    <a class="button button--ghost" th:href="@{/specification-types}">Сбросить</a>
-  </form>
-
-  <section class="cards-grid" th:if="${not #lists.isEmpty(specificationTypes)}">
-    <article class="card card--hover" th:each="item : ${specificationTypes}">
-      <div class="card__body">
-        <div class="card__top">
-          <div>
-            <h3 th:text="${item.name}">Name</h3>
-            <div class="card__meta" th:text="${item.description}">Description</div>
-          </div>
-          <span class="badge badge--orange">Spec type</span>
-        </div>
-
-        <div class="card__actions">
-          <a class="button button--ghost button--sm" th:href="@{/specification-types/{id}/edit(id=${item.id})}">Изменить</a>
-        </div>
-      </div>
-    </article>
-  </section>
-
-  <div class="empty-state" th:if="${#lists.isEmpty(specificationTypes)}">
-    Ничего не найдено.
-  </div>
-
-  <div class="pagination" th:if="${totalPages > 1}">
-    <a th:if="${currentPage > 1}"
-       th:href="@{/specification-types(page=${currentPage - 1}, query=${specificationTypeFilter.query})}">
-      ←
-    </a>
-
-    <a th:each="p : ${#numbers.sequence(1, totalPages)}"
-       th:classappend="${p == currentPage} ? ' is-active'"
-       th:text="${p}"
-       th:href="@{/specification-types(page=${p}, query=${specificationTypeFilter.query})}">
-    </a>
-
-    <a th:if="${currentPage < totalPages}"
-       th:href="@{/specification-types(page=${currentPage + 1}, query=${specificationTypeFilter.query})}">
-      →
-    </a>
-  </div>
-</main>
-
-<div th:replace="~{fragments/footer :: footer}"></div>
-<script th:src="@{/assets/js/ui.js}"></script>
-</body>
-</html>
+<!doctype html><html lang="ru" xmlns:th="http://www.thymeleaf.org"><head><link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Характеристики</title><link rel="stylesheet" th:href="@{/assets/css/styles.css}"></head><body><div th:replace="~{fragments/header :: header('specification-types')}"></div><main class="container page-shell browse-page">
+<nav class="browse-admin-nav" aria-label="Управление"><a th:href="@{/producers}">Производители</a><a class="is-active" th:href="@{/specification-types}">Характеристики</a><a th:href="@{/admin/users}">Пользователи</a><a th:href="@{/admin/builds}">Все сборки</a></nav>
+<header class="browse-heading"><div><p class="eyebrow">СПРАВОЧНИК КАТАЛОГА</p><h1>Типы характеристик</h1><p>Параметры деталей, единицы измерения и форматы значений.</p></div><a class="button button--primary" th:href="@{/specification-types/create}">＋ Добавить характеристику</a></header>
+<form id="browse-form" class="browse-filter-panel" data-search-form method="get" th:action="@{/specification-types}"><div th:replace="~{fragments/browse :: search('Название, описание или код — например, socket')}"></div><div class="browse-filter-row"><label class="browse-field"><span>Формат значения</span><select name="valueType" class="select"><option value="">Все форматы</option><option value="STRING" th:selected="${searchLinks.value('valueType') == 'STRING'}">Текст</option><option value="NUMBER" th:selected="${searchLinks.value('valueType') == 'NUMBER'}">Число</option><option value="LIST" th:selected="${searchLinks.value('valueType') == 'LIST'}">Список</option><option value="BOOLEAN" th:selected="${searchLinks.value('valueType') == 'BOOLEAN'}">Да / нет</option></select></label></div><p class="browse-network-error" data-search-error role="alert" hidden></p></form>
+<section data-search-results aria-label="Результаты поиска"><div class="browse-results-toolbar"><div th:replace="~{fragments/browse :: summary}"></div><label th:replace="~{fragments/browse :: sort('directory')}"></label></div>
+<div class="browse-directory"><article class="browse-directory__row" th:each="item : ${specificationTypes}"><div class="browse-directory__icon" aria-hidden="true">≡</div><div class="browse-directory__main"><h2 data-search-title th:text="${item.name}"></h2><p th:text="${item.description}"></p><span class="browse-inline-code" th:if="${item.code != null}" th:text="${item.code}"></span></div><div class="browse-directory__meta"><span class="browse-tag" th:text="${item.valueType.name() == 'STRING' ? 'Текст' : (item.valueType.name() == 'NUMBER' ? 'Число' : (item.valueType.name() == 'LIST' ? 'Список' : 'Да / нет'))}"></span><span class="browse-tag" th:if="${item.unit != null and item.unit != ''}" th:text="${item.unit}"></span><span class="browse-muted" th:if="${item.code != null}" title="Используется в проверках совместимости">Системная</span></div><a class="button button--ghost button--sm" th:href="@{/specification-types/{id}/edit(id=${item.id})}">Изменить</a></article></div>
+<th:block th:if="${#lists.isEmpty(specificationTypes)}"><div th:replace="~{fragments/browse :: empty('Характеристика не найдена', 'Попробуй другое название, слово из описания или убери фильтр формата.')}"></div></th:block><nav th:replace="~{fragments/browse :: pagination}"></nav></section>
+</main><div th:replace="~{fragments/footer :: footer}"></div></body></html>

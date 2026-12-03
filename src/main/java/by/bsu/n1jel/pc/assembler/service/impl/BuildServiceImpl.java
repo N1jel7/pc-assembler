@@ -54,7 +54,55 @@ public class BuildServiceImpl implements BuildService {
     private final SearchDao searchDao;
     private final ImageService imageService;
     private final CurrentUser currentUser;
+    private final by.bsu.n1jel.pc.assembler.repository.AppUserRepository users;
     private final BuildAccess access;
+    private final by.bsu.n1jel.pc.assembler.service.api.CompatibilityService compatibility;
+
+    private static String buildName(String name) {
+        String value = name == null || name.isBlank() ? "Моя сборка" : name.trim();
+        if (value.length() > 255) throw new InvalidRequestException("Название должно быть не длиннее 255 символов");
+        return value;
+    }
+
+    private void draft(Build build) {
+        build.setStatus(by.bsu.n1jel.pc.assembler.entity.enums.BuildStatus.DRAFT);
+        build.setVisibility(BuildVisibility.PRIVATE);
+    }
+
+    private void validateCompletion(Build build) {
+        var report = compatibility.checkBuild(build.getId());
+        if (!report.complete() || !report.compatible()) {
+            throw new InvalidRequestException("Сначала добавь обязательные компоненты и устрани несовместимости");
+        }
+    }
+
+    @Override @Transactional
+    public BuildInfoResponseDto startDraft(String name, Long componentId, String draftKey) {
+        var owner = currentUser.required();
+        users.lockById(owner.getId()).orElseThrow();
+        try { java.util.UUID.fromString(draftKey); }
+        catch (RuntimeException ex) { throw new InvalidRequestException("Некорректный идентификатор черновика"); }
+        var existing = buildRepository.findByOwnerIdAndDraftKey(owner.getId(), draftKey);
+        if (existing.isPresent()) return buildMapper.mapToResponseDto(existing.get());
+        Component component = findComponentById(componentId);
+        var request = new BuildCreateRequestDto();
+        request.setName(buildName(name));
+        Build build = findBuildById(createBuild(request).getBuildId());
+        build.setDraftKey(draftKey);
+        createOrEditPartition(new BuildPartitionCreateRequestDto(component.getId(), build.getId(), 1));
+        buildRepository.flush();
+        return buildMapper.mapToResponseDto(build);
+    }
+
+    @Override @Transactional
+    public BuildInfoResponseDto finishBuild(Long buildId, BuildVisibility visibility) {
+        Build build = findBuildById(buildId);
+        access.edit(build);
+        validateCompletion(build);
+        build.setStatus(by.bsu.n1jel.pc.assembler.entity.enums.BuildStatus.READY);
+        build.setVisibility(visibility == null ? BuildVisibility.PRIVATE : visibility);
+        return buildMapper.mapToResponseDto(buildRepository.save(build));
+    }
 
     private BuildPartition findBuildPartitionById(Long buildPartitionId) {
         return partitionRepository.findById(buildPartitionId)
@@ -71,6 +119,7 @@ public class BuildServiceImpl implements BuildService {
     }
 
     private Component findComponentById(Long componentId) {
+        if (componentId == null) throw new InvalidRequestException("Выбери компонент");
         return componentRepository.findById(componentId)
                 .orElseThrow(
                         () -> componentNotFoundException(componentId)
@@ -91,10 +140,23 @@ public class BuildServiceImpl implements BuildService {
         return buildMapper.mapToResponseDto(buildRepository.findByOwnerIdOrderByCreationDateDesc(currentUser.required().getId()));
     }
 
+    @Override @Transactional(readOnly = true)
+    public Page<BuildInfoResponseDto> searchMyBuilds(BuildFilterRequestDto filter, by.bsu.n1jel.pc.assembler.entity.enums.BuildStatus status, BuildVisibility visibility, int page) {
+        return searchDao.searchBuilds(filter, PageRequest.of(Math.max(0, page - 1), OverallUtil.getPageSize()),
+                currentUser.required().getId(), false, status, visibility).map(buildMapper::mapToResponseDto);
+    }
+
+    @Override @Transactional(readOnly = true)
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public Page<BuildInfoResponseDto> searchAllBuilds(BuildFilterRequestDto filter, by.bsu.n1jel.pc.assembler.entity.enums.BuildStatus status, BuildVisibility visibility, int page) {
+        return searchDao.searchBuilds(filter, PageRequest.of(Math.max(0, page - 1), OverallUtil.getPageSize()),
+                null, false, status, visibility).map(buildMapper::mapToResponseDto);
+    }
+
     @Override
     @Transactional(readOnly = true)
     public Page<BuildInfoResponseDto> findBuildsBySearchFilter(BuildFilterRequestDto requestDto, Integer pageNumber) {
-        Page<Build> buildPage = searchDao.searchBuilds(requestDto, PageRequest.of(--pageNumber, OverallUtil.getPageSize()));
+        Page<Build> buildPage = searchDao.searchBuilds(requestDto, PageRequest.of(Math.max(0, pageNumber - 1), OverallUtil.getPageSize()));
         return buildPage.map(buildMapper::mapToResponseDto);
     }
 
@@ -103,7 +165,7 @@ public class BuildServiceImpl implements BuildService {
     public Page<BuildInfoResponseDto> getAllBuildsByPage(Integer pageNumber) {
         Page<Build> buildPage = buildRepository.findByVisibilityOrderByCreationDateDesc(
                 BuildVisibility.PUBLIC,
-                PageRequest.of(--pageNumber, OverallUtil.getPageSize()));
+                PageRequest.of(Math.max(0, pageNumber - 1), OverallUtil.getPageSize()));
         return buildPage.map(buildMapper::mapToResponseDto);
     }
 
@@ -116,10 +178,12 @@ public class BuildServiceImpl implements BuildService {
     @Override
     @Transactional
     public BuildInfoResponseDto createBuild(BuildCreateRequestDto requestDto) {
+        if (requestDto.getVisibility() == BuildVisibility.PUBLIC)
+            throw new InvalidRequestException("Сначала собери ПК и заверши проверку перед публикацией");
         Build createdBuild = Build.builder()
                 .owner(currentUser.required())
                 .visibility(requestDto.getVisibility() == null ? BuildVisibility.PRIVATE : requestDto.getVisibility())
-                .name(requestDto.getName())
+                .name(buildName(requestDto.getName()))
                 .build();
 
         return buildMapper.mapToResponseDto(buildRepository.save(createdBuild));
@@ -138,6 +202,7 @@ public class BuildServiceImpl implements BuildService {
     public BuildInfoResponseDto editBuildInfo(BuildEditRequestDto requestDto) {
         Build buildFromDb = findBuildById(requestDto.getBuildId());
         access.edit(buildFromDb);
+        if (requestDto.getName() != null) requestDto.setName(buildName(requestDto.getName()));
         buildMapper.updateBuild(buildFromDb, requestDto);
 
         if (requestDto.getQuantities() != null) {
@@ -148,9 +213,16 @@ public class BuildServiceImpl implements BuildService {
                 }
                 if (quantity != null) {
                     validateQuantity(partition.getComponent(), quantity);
+                    if (!quantity.equals(partition.getQuantity())) draft(buildFromDb);
                     partition.setQuantity(quantity);
                 }
             });
+        }
+
+        if (requestDto.getVisibility() == BuildVisibility.PUBLIC) {
+            validateCompletion(buildFromDb);
+            buildFromDb.setVisibility(BuildVisibility.PUBLIC);
+            buildFromDb.setStatus(by.bsu.n1jel.pc.assembler.entity.enums.BuildStatus.READY);
         }
 
         return buildMapper.mapToResponseDto(buildRepository.save(buildFromDb));
@@ -202,6 +274,7 @@ public class BuildServiceImpl implements BuildService {
             throw new ImageValidationException("У сборки может быть не больше %d фото".formatted(OverallUtil.getMaxImagesSize()));
         }
         Image image = imageService.store(file, ObjectType.BUILD, buildId);
+        image.setSortOrder(build.getImages().stream().mapToInt(Image::getSortOrder).max().orElse(-1) + 1);
         build.getImages().add(image);
         return ImageUrlUtil.toInfo(image);
     }
@@ -251,8 +324,10 @@ public class BuildServiceImpl implements BuildService {
                 .build();
         access.edit(createdBuildPartition.getBuild());
         validateQuantity(createdBuildPartition.getComponent(), createdBuildPartition.getQuantity());
-
-        return buildMapper.mapToPartitionResponseDto(partitionRepository.save(createdBuildPartition));
+        draft(createdBuildPartition.getBuild());
+        BuildPartition saved = partitionRepository.save(createdBuildPartition);
+        createdBuildPartition.getBuild().getBuildPartitions().add(saved);
+        return buildMapper.mapToPartitionResponseDto(saved);
     }
 
     @Override
@@ -260,6 +335,7 @@ public class BuildServiceImpl implements BuildService {
     public BuildPartitionInfoResponseDto editBuildPartitionInfo(BuildPartitionEditRequestDto requestDto) {
         BuildPartition buildPartitionFromDb = findBuildPartitionById(requestDto.buildPartitionId());
         access.edit(buildPartitionFromDb.getBuild());
+        draft(buildPartitionFromDb.getBuild());
         buildPartitionFromDb = buildMapper.updatePartition(buildPartitionFromDb, requestDto);
         editDifficultBuildPartitionInfo(buildPartitionFromDb, requestDto);
         validateQuantity(buildPartitionFromDb.getComponent(), buildPartitionFromDb.getQuantity());
@@ -273,6 +349,8 @@ public class BuildServiceImpl implements BuildService {
         BuildPartition buildPartitionFromDb = findBuildPartitionById(buildPartitionId);
         access.edit(buildPartitionFromDb.getBuild());
         BuildPartitionInfoResponseDto responseDto = buildMapper.mapToPartitionResponseDto(buildPartitionFromDb);
+        draft(buildPartitionFromDb.getBuild());
+        buildPartitionFromDb.getBuild().getBuildPartitions().removeIf(p -> p.getId().equals(buildPartitionId));
         partitionRepository.delete(buildPartitionFromDb);
         return responseDto;
     }

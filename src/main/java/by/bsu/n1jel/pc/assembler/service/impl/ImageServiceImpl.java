@@ -155,10 +155,14 @@ public class ImageServiceImpl implements ImageService {
         images.removeAll(removed);
         removeFromStorage(removed);
 
+        List<Long> order = keptImageIds == null ? List.of() : new ArrayList<>(keptImageIds);
+        images.sort(Comparator.comparingInt(image -> order.indexOf(image.getId())));
+
         int freeSlots = Math.max(OverallUtil.getMaxImagesSize() - images.size(), 0);
         UploadUtil.nonEmpty(newFiles).stream()
                 .limit(freeSlots)
                 .forEach(file -> images.add(store(file, objectType, objectId)));
+        for (int i = 0; i < images.size(); i++) images.get(i).setSortOrder(i);
     }
 
     @Override

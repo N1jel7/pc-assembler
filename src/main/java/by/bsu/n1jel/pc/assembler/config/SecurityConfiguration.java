@@ -52,7 +52,7 @@ public class SecurityConfiguration {
                         .requestMatchers("/assets/**", "/favicon.ico", "/error", "/login", "/register").permitAll()
                         .requestMatchers("/admin/**", "/producers/**", "/specification-types/**",
                                 "/api/v1/producers/**", "/api/v1/specifications/**", "/swagger-ui/**", "/v3/api-docs/**").hasRole("ADMIN")
-                        .requestMatchers("/account/**", "/components/select", "/builds/create", "/builds/*/edit").authenticated()
+                        .requestMatchers("/account/**", "/components/select", "/builds/create", "/builds/*/edit", "/api/v1/configurator/**").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/v1/components/search/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/", "/components", "/components/{id:[0-9]+}",
                                 "/builds", "/builds/{id:[0-9]+}", "/images/**",

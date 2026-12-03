@@ -37,10 +37,28 @@ class AccountSecurityTest extends AbstractIntegrationTest {
     }
 
     private long build(AppUser u, String visibility) throws Exception {
-        return readLong(mockMvc.perform(as(u, post("/api/v1/builds/create"))
+        long id = readLong(mockMvc.perform(as(u, post("/api/v1/builds/create"))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\":\"" + unique("Build") + "\",\"visibility\":\"" + visibility + "\",\"ownerId\":999}"))
+                .content("{\"name\":\"" + unique("Build") + "\",\"visibility\":\"PRIVATE\",\"ownerId\":999}"))
                 .andExpect(status().isOk()), "$.buildId");
+        if ("PUBLIC".equals(visibility)) {
+            completeParts(u, id);
+            mockMvc.perform(as(u, post("/api/v1/configurator/" + id + "/finish"))
+                    .contentType(MediaType.APPLICATION_JSON).content("{\"visibility\":\"PUBLIC\"}"))
+                    .andExpect(status().isOk());
+        }
+        return id;
+    }
+
+    private void completeParts(AppUser owner, long id) throws Exception {
+        var list = body(mockMvc.perform(get("/api/v1/components")));
+        for (String name : java.util.List.of("AMD Ryzen 7 7800X3D", "MSI MPG B650 Carbon WiFi", "Corsair Vengeance DDR5 32GB",
+                "NVIDIA RTX 4070 Ti", "Samsung 990 Pro 1TB", "Corsair RM850x 850W", "Corsair 5000D Airflow", "Deepcool AK620")) {
+            java.util.List<Number> ids = com.jayway.jsonpath.JsonPath.read(list, "$[?(@.name == '%s')].id".formatted(name));
+            mockMvc.perform(as(owner, post("/api/v1/builds/partitions/create"))
+                    .contentType(MediaType.APPLICATION_JSON).content("{\"buildId\":" + id + ",\"componentId\":" + ids.getFirst() + ",\"quantity\":1}"))
+                    .andExpect(status().isOk());
+        }
     }
 
     private MockHttpSession login(AppUser u) throws Exception {
@@ -174,6 +192,7 @@ class AccountSecurityTest extends AbstractIntegrationTest {
     @Test void privatePhotoStaysProtectedAcrossVisibilityChanges() throws Exception {
         AppUser owner = member(), other = member();
         long id = build(owner, "PRIVATE");
+        completeParts(owner, id);
         MockMultipartFile file = new MockMultipartFile("file", "pic.png", "image/png", new byte[]{1, 2, 3});
         long image = readLong(mockMvc.perform(multipart("/api/v1/images/upload").file(file)
                 .with(user(owner.getEmail()).roles("USER")).param("objectType", "BUILD").param("objectId", "" + id))

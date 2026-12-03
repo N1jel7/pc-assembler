@@ -35,11 +35,22 @@ public class BuildController {
     private final ComponentService componentService;
     private final CompatibilityService compatibilityService;
     private final BuildAccess buildAccess;
+    private final by.bsu.n1jel.pc.assembler.service.BuildWorkspaceService workspace;
+
+    private void editorSlots(Model model) {
+        var all = componentService.getAllComponentTypes();
+        var order = java.util.List.of("CPU", "MOTHERBOARD", "RAM", "GPU", "SSD", "PSU", "CPU_COOLER", "CASE");
+        model.addAttribute("primarySlots", all.stream().filter(s -> s.code() != null && order.contains(s.code().name()))
+                .sorted(java.util.Comparator.comparingInt(s -> order.indexOf(s.code().name()))).toList());
+        model.addAttribute("extraSlots", all.stream().filter(s -> s.code() == null || !order.contains(s.code().name())).toList());
+    }
 
     private void addCompatibility(Long buildId, Model model) {
         CompatibilityReportDto report = compatibilityService.checkBuild(buildId);
         model.addAttribute("compatibility", report);
-        model.addAttribute("issuesByComponent", CompatibilityService.issuesByComponent(report));
+        var editorReport = new CompatibilityReportDto(report.buildId(), report.compatible(), report.complete(), report.errors(), report.warnings(),
+                report.issues().stream().filter(i -> i.severity() != by.bsu.n1jel.pc.assembler.compatibility.CompatibilitySeverity.INCOMPLETE && !"completeness".equals(i.rule())).toList());
+        model.addAttribute("issuesByComponent", CompatibilityService.issuesByComponent(editorReport));
     }
 
     @GetMapping
@@ -89,6 +100,7 @@ public class BuildController {
         model.addAttribute("totalPrice", build.getPrice());
         model.addAttribute("maxComponentTypeAmount", componentService.getAllComponentTypesSize());
         addCompatibility(id, model);
+        model.addAttribute("workspace", workspace.describe(id));
 
         return "builds/detail";
     }
@@ -127,6 +139,9 @@ public class BuildController {
         model.addAttribute("filledSlots", 0);
         model.addAttribute("existingImages", List.of());
         model.addAttribute("maxImages", OverallUtil.getMaxImagesSize());
+        model.addAttribute("partitionsByType", java.util.Map.of());
+        model.addAttribute("issuesByComponent", java.util.Map.of());
+        editorSlots(model);
 
         return "builds/form";
     }
@@ -183,6 +198,7 @@ public class BuildController {
         model.addAttribute("existingImages", build.getImages());
         model.addAttribute("maxImages", OverallUtil.getMaxImagesSize());
         addCompatibility(id, model);
+        editorSlots(model);
 
         return "builds/form";
     }

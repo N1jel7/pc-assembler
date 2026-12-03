@@ -1,149 +1,35 @@
-<!doctype html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:attr="data-page=${activePage}">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title th:text="${pageTitle}">Компоненты</title>
-  <link rel="stylesheet" th:href="@{/assets/css/styles.css}">
-</head>
-<body>
-<div th:replace="~{fragments/header :: header(${activePage})}"></div>
-
-<main class="container page-shell">
-  <section class="page-hero">
-    <div>
-      <p class="eyebrow">Каталог</p>
-      <h1>Компоненты</h1>
-      <p>Поиск по названию, производителю, типу, наличию и цене.</p>
+<!doctype html><html lang="ru" xmlns:th="http://www.thymeleaf.org"><head><link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Компоненты · PC ASSEMBLER</title><link rel="stylesheet" th:href="@{/assets/css/styles.css}"></head><body>
+<div th:replace="~{fragments/header :: header('components')}"></div>
+<main class="container page-shell browse-page">
+  <header class="browse-heading"><div><p class="eyebrow">КАТАЛОГ КОМПЛЕКТУЮЩИХ</p><h1>Найди свою деталь</h1><p>Процессоры, память и всё остальное для твоего ПК.</p></div><div class="browse-heading__actions"><a class="button button--ghost" th:if="${isAdmin}" th:href="@{/components/create}">＋ Добавить компонент</a><a class="button button--primary" th:href="@{/builds/create}">Собрать ПК →</a></div></header>
+  <div class="browse-notice" th:if="${selectionMode}"><div><strong th:text="${selectedSlotLabel}"></strong><p>Подбираем деталь для твоей сборки. Совместимые варианты показаны первыми на странице.</p></div><a class="button button--ghost button--sm" th:href="@{/builds/{id}/edit(id=${buildId})}">← К сборке</a></div>
+  <form id="browse-form" class="browse-filter-panel" data-search-form method="get" th:action="@{${selectionMode ? '/components/select' : '/components'}}">
+    <div th:replace="~{fragments/browse :: search('Например: Ryzen 7800, DDR5 или AM5')}"></div>
+    <div class="browse-filter-row">
+      <label class="browse-field"><span>Категория</span><select class="select" name="componentType" th:disabled="${selectionMode}"><option value="">Все компоненты</option><option th:each="type : ${componentTypes}" th:value="${type.id}" th:text="${type.name}" th:selected="${componentFilter.componentType == type.id}"></option></select></label>
+      <input th:if="${selectionMode}" type="hidden" name="componentType" th:value="${componentFilter.componentType}">
+      <label class="browse-field"><span>Производитель</span><select class="select" name="producer"><option value="">Все бренды</option><option th:each="producer : ${producers}" th:value="${producer.id}" th:text="${producer.name}" th:selected="${componentFilter.producer == producer.id}"></option></select></label>
+      <label class="browse-field"><span>Наличие</span><select class="select" name="inStock"><option value="" th:selected="${componentFilter.inStock == null}">Любое</option><option value="true" th:selected="${componentFilter.inStock == true}">В наличии</option><option value="false" th:selected="${componentFilter.inStock == false}">Нет в наличии</option></select></label>
+      <div th:replace="~{fragments/browse :: prices}"></div>
     </div>
-    <div class="header-actions">
-      <a th:if="${isAdmin}" class="button button--ghost" th:href="@{/components/create}">+ Создать компонент</a>
-      <a class="button button--primary" th:href="@{/builds/create}">+ Собрать ПК</a>
-    </div>
-  </section>
-
-  <div th:if="${selectionMode}" class="alert">
-    Режим выбора включён:
-    <b th:text="${selectedSlotLabel}">Слот</b>.
-    После выбора ты вернёшься обратно в сборку. Совместимые со сборкой компоненты показаны первыми.
-  </div>
-
-  <form class="toolbar toolbar--panel" method="get"
-        th:action="@{${selectionMode ? '/components/select' : '/components'}}">
-    <input class="input" type="text" name="query" placeholder="Поиск..." th:value="${componentFilter.query()}" style="flex:1; min-width:220px;">
-
-    <select class="select" name="producer" style="min-width:220px;">
-      <option value="" th:selected="${componentFilter.producer() == null || componentFilter.producer() == ''}">Все производители</option>
-      <option th:each="producer : ${producers}"
-              th:value="${producer.getId()}"
-              th:text="${producer.getName() + ' — ' + producer.getCountry()}"
-              th:selected="${componentFilter.producer() == producer.getId()}">
-      </option>
-    </select>
-
-    <!-- в режиме выбора тип зафиксирован слотом -->
-    <input type="hidden" name="componentType" th:if="${selectionMode}" th:value="${componentFilter.componentType}">
-    <select class="select" name="componentType" style="min-width:200px;" th:disabled="${selectionMode}">
-      <option value="" th:selected="${componentFilter.componentType == null || componentFilter.componentType == ''}">Все типы</option>
-      <option th:each="type : ${componentTypes}"
-              th:value="${type.id()}"
-              th:text="${type.name()}"
-              th:selected="${componentFilter.componentType == type.id()}">
-      </option>
-    </select>
-
-    <select class="select" name="inStock" style="min-width:170px;">
-      <option value="yes" th:selected="${componentFilter.inStock == 1}">В наличии</option>
-      <option value="no" th:selected="${componentFilter.inStock == 0}">Нет в наличии</option>
-    </select>
-
-    <input class="input" type="number" name="priceFrom" placeholder="Цена от" th:value="${componentFilter.priceFrom()}" style="max-width:140px;">
-    <input class="input" type="number" name="priceTo" placeholder="Цена до" th:value="${componentFilter.priceTo()}" style="max-width:140px;">
-
-    <th:block th:if="${selectionMode}">
-      <input type="hidden" name="buildId" th:value="${buildId}">
-      <input type="hidden" name="returnUrl" th:value="${returnUrl}">
-    </th:block>
-
-    <button class="button button--primary" type="submit">Найти</button>
-    <a class="button button--ghost" th:if="${!selectionMode}" th:href="@{/components}">Сбросить</a>
-    <a class="button button--ghost" th:if="${selectionMode}"
-       th:href="@{/components/select(buildId=${buildId}, componentType=${componentFilter.componentType}, returnUrl=${returnUrl})}">Сбросить</a>
+    <th:block th:if="${selectionMode}"><input type="hidden" name="buildId" th:value="${buildId}"><input type="hidden" name="returnUrl" th:value="${returnUrl}"></th:block>
+    <p class="browse-network-error" data-search-error role="alert" hidden></p>
   </form>
-
-  <section class="cards-grid" th:if="${not #lists.isEmpty(components)}">
-    <article class="card card--hover" th:each="component : ${components}">
-      <a class="card__media" th:href="@{/components/{id}(id=${component.id})}">
-        <img th:src="${component.avatar}" th:alt="${component.name}">
-      </a>
-
-      <div class="card__body">
-        <div class="card__top">
-          <div>
-            <h3><a th:href="@{/components/{id}(id=${component.id})}" th:text="${component.name}">Component</a></h3>
-            <div class="card__meta" th:text="${component.getProducerName()}">Producer</div>
-          </div>
-          <span class="badge badge--accent" th:text="${component.getComponentTypeName()}">Type</span>
+  <section data-search-results aria-label="Результаты поиска">
+    <div class="browse-categories" th:unless="${selectionMode}"><a data-search-link th:href="${searchLinks.without('componentType')}" th:classappend="${componentFilter.componentType == null ? 'is-active' : ''}">Все</a><a data-search-link th:each="type : ${componentTypes}" th:href="${searchLinks.url('componentType',type.id)}" th:classappend="${componentFilter.componentType == type.id ? 'is-active' : ''}" th:text="${type.name}"></a></div>
+    <div class="browse-results-toolbar"><div th:replace="~{fragments/browse :: summary}"></div><label th:replace="~{fragments/browse :: sort('components')}"></label></div>
+    <div class="browse-grid">
+      <article class="browse-card" th:each="component : ${components}">
+        <a class="browse-card__image" th:href="@{/components/{id}(id=${component.id})}"><img th:src="${component.avatar}" th:alt="${component.name}" loading="lazy"><span class="browse-card__category" th:text="${component.componentTypeName}"></span></a>
+        <div class="browse-card__body"><p class="browse-card__brand" th:text="${component.producerName}"></p><h2><a data-search-title th:href="@{/components/{id}(id=${component.id})}" th:text="${component.name}"></a></h2>
+          <div class="browse-card__facts"><span class="browse-stock" th:classappend="${component.stockQuantity > 0 ? 'is-available' : ''}" th:text="${component.stockQuantity > 0 ? 'В наличии · ' + component.stockQuantity + ' шт.' : 'Нет в наличии'}"></span></div>
+          <div class="browse-card__price" th:text="${#numbers.formatDecimal(component.price, 1, 'WHITESPACE', 2, 'COMMA')} + ' BYN'"></div>
+          <th:block th:if="${selectionMode}" th:with="issues=${candidateIssues[component.id]}"><span class="browse-fit" th:if="${issues == null or #lists.isEmpty(issues)}">✓ Совместим со сборкой</span><ul th:replace="~{fragments/compatibility :: slotIssues(${issues})}"></ul><form class="browse-card__actions" method="post" th:action="@{/builds/{buildId}/partitions/component(buildId=${buildId})}"><input type="hidden" name="componentId" th:value="${component.id}"><input type="hidden" name="returnUrl" th:value="${returnUrl}"><button class="button button--primary button--sm" type="submit" th:text="${issues == null or #lists.isEmpty(issues) ? 'Выбрать' : 'Выбрать всё равно'}"></button><a class="browse-text-link" th:href="@{/components/{id}(id=${component.id})}">Подробнее ↗</a></form></th:block>
+          <div class="browse-card__actions" th:unless="${selectionMode}"><a class="button button--ghost button--sm" th:href="@{/components/{id}(id=${component.id})}">Подробнее ↗</a><a class="browse-text-link" th:if="${isAdmin}" th:href="@{/components/{id}/edit(id=${component.id})}">Изменить</a></div>
         </div>
-
-        <div class="card__stats">
-          <span class="badge">
-            Цена: <b th:text="${#numbers.formatDecimal(component.price, 0, 'COMMA', 0, 'POINT')} + ' BYN'">0 BYN</b>
-          </span>
-          <span class="badge">
-            Склад: <b th:text="${component.stockQuantity}">0</b>
-          </span>
-        </div>
-
-        <div class="card__actions" th:if="${!selectionMode}">
-          <a class="button button--ghost button--sm" th:href="@{/components/{id}(id=${component.id})}">Подробнее</a>
-          <a th:if="${isAdmin}" class="button button--ghost button--sm" th:href="@{/components/{id}/edit(id=${component.id})}">Изменить</a>
-        </div>
-
-        <th:block th:if="${selectionMode}" th:with="issues=${candidateIssues[component.id]}">
-          <span class="badge badge--green" th:if="${issues == null or #lists.isEmpty(issues)}">✓ Совместим со сборкой</span>
-          <ul th:replace="~{fragments/compatibility :: slotIssues(${issues})}"></ul>
-
-          <form class="card__actions"
-                th:action="@{/builds/{buildId}/partitions/component(buildId=${buildId}, slotKey=${selectedSlotKey})}"
-                method="post">
-            <input type="hidden" name="componentId" th:value="${component.id}">
-            <input type="hidden" name="returnUrl" th:value="${returnUrl}">
-            <button class="button button--sm" type="submit"
-                    th:classappend="${issues == null or #lists.isEmpty(issues) ? 'button--primary' : 'button--ghost'}"
-                    th:text="${issues == null or #lists.isEmpty(issues) ? 'Выбрать' : 'Выбрать всё равно'}">Выбрать</button>
-            <a class="button button--ghost button--sm" th:href="@{/components/{id}(id=${component.id})}">Подробнее</a>
-          </form>
-        </th:block>
-      </div>
-    </article>
+      </article>
+    </div>
+    <th:block th:if="${#lists.isEmpty(components)}"><div th:replace="~{fragments/browse :: empty('Таких деталей пока не нашли', 'Попробуй часть названия, другой бренд или более широкий диапазон цены.')}"></div></th:block>
+    <nav th:replace="~{fragments/browse :: pagination}"></nav>
   </section>
-
-  <div class="empty-state" th:if="${#lists.isEmpty(components)}">
-    Ничего не найдено. Попробуй другой поиск или сбрось фильтры.
-  </div>
-
-  <div class="pagination" th:if="${totalPages > 1}"
-       th:with="pageUrl=${selectionMode ? '/components/select' : '/components'}">
-    <a th:if="${currentPage > 1}"
-       th:href="@{${pageUrl}(page=${currentPage - 1}, query=${componentFilter.query()}, producer=${componentFilter.producer()}, componentType=${componentFilter.componentType}, inStock=${componentFilter.inStock}, priceFrom=${componentFilter.priceFrom()}, priceTo=${componentFilter.priceTo()}, buildId=${buildId}, returnUrl=${returnUrl})}">
-      ←
-    </a>
-
-    <a th:each="p : ${#numbers.sequence(1, totalPages)}"
-       th:classappend="${p == currentPage} ? ' is-active'"
-       th:text="${p}"
-       th:href="@{${pageUrl}(page=${p}, query=${componentFilter.query()}, producer=${componentFilter.producer()}, componentType=${componentFilter.componentType}, inStock=${componentFilter.inStock}, priceFrom=${componentFilter.priceFrom()}, priceTo=${componentFilter.priceTo()}, buildId=${buildId}, returnUrl=${returnUrl})}">
-    </a>
-
-    <a th:if="${currentPage < totalPages}"
-       th:href="@{${pageUrl}(page=${currentPage + 1}, query=${componentFilter.query()}, producer=${componentFilter.producer()}, componentType=${componentFilter.componentType}, inStock=${componentFilter.inStock}, priceFrom=${componentFilter.priceFrom()}, priceTo=${componentFilter.priceTo()}, buildId=${buildId}, returnUrl=${returnUrl})}">
-      →
-    </a>
-  </div>
-</main>
-
-<div th:replace="~{fragments/footer :: footer}"></div>
-<script th:src="@{/assets/js/ui.js}"></script>
-</body>
-</html>
+</main><div th:replace="~{fragments/footer :: footer}"></div></body></html>

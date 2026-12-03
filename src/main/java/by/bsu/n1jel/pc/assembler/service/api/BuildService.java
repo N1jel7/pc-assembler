@@ -15,6 +15,12 @@ import org.springframework.data.domain.Page;
 import java.util.List;
 
 public interface BuildService {
+    Page<BuildInfoResponseDto> searchMyBuilds(BuildFilterRequestDto filter, by.bsu.n1jel.pc.assembler.entity.enums.BuildStatus status,
+            by.bsu.n1jel.pc.assembler.entity.enums.BuildVisibility visibility, int page);
+    Page<BuildInfoResponseDto> searchAllBuilds(BuildFilterRequestDto filter, by.bsu.n1jel.pc.assembler.entity.enums.BuildStatus status,
+            by.bsu.n1jel.pc.assembler.entity.enums.BuildVisibility visibility, int page);
+    BuildInfoResponseDto startDraft(String name, Long componentId, String draftKey);
+    BuildInfoResponseDto finishBuild(Long buildId, by.bsu.n1jel.pc.assembler.entity.enums.BuildVisibility visibility);
     List<BuildInfoResponseDto> getMyBuilds();
 
     // BUILDS

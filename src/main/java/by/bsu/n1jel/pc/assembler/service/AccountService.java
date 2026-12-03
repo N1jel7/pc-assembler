@@ -22,6 +22,12 @@ public class AccountService {
     private final PasswordEncoder passwords;
     private final CurrentUser current;
     private final SessionRegistry sessions;
+    private final by.bsu.n1jel.pc.assembler.dao.SearchDao searchDao;
+
+    @PreAuthorize("hasRole('ADMIN')") @Transactional(readOnly = true)
+    public org.springframework.data.domain.Page<UserView> searchUsers(String query, Role role, String sort, int page) {
+        return searchDao.searchUsers(query, role, sort, org.springframework.data.domain.PageRequest.of(Math.max(0, page - 1), 12)).map(UserView::from);
+    }
 
     public static String normalizeEmail(String email) {
         String value = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);

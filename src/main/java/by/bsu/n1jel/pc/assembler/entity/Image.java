@@ -26,4 +26,8 @@ public class Image {
 
     @Column(name = "content_type")
     private String contentType;
+
+    @Builder.Default
+    @Column(name = "sort_order", nullable = false)
+    private int sortOrder = 0;
 }

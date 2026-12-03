@@ -108,7 +108,7 @@ public class ProducerServiceImpl implements ProducerService {
     @Override
     @Transactional(readOnly = true)
     public Page<ProducerInfoResponseDto> searchProducers(ProducerFilterRequestDto requestDto, Integer pageNumber) {
-        Page<Producer> producersPage = searchDao.searchProducers(requestDto, PageRequest.of(--pageNumber, OverallUtil.getPageSize()));
+        Page<Producer> producersPage = searchDao.searchProducers(requestDto, PageRequest.of(Math.max(0, pageNumber - 1), OverallUtil.getPageSize()));
         return producersPage.map(producerMapper::mapToResponseDto);
     }
 

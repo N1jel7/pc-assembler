@@ -149,6 +149,7 @@ public class ComponentServiceImpl implements ComponentService {
             throw new ImageValidationException("У компонента может быть не больше %d фото".formatted(OverallUtil.getMaxImagesSize()));
         }
         Image image = imageService.store(file, ObjectType.COMPONENT, componentId);
+        image.setSortOrder(component.getImages().stream().mapToInt(Image::getSortOrder).max().orElse(-1) + 1);
         component.getImages().add(image);
         return ImageUrlUtil.toInfo(image);
     }
@@ -157,7 +158,7 @@ public class ComponentServiceImpl implements ComponentService {
     @Override
     @Transactional(readOnly = true)
     public Page<ComponentInfoResponseDto> findComponentsBySearchFilter(ComponentFilterRequestDto requestDto, Integer pageNumber) {
-        Page<Component> componentPage = searchDao.searchComponents(requestDto, PageRequest.of(--pageNumber, OverallUtil.getPageSize()));
+        Page<Component> componentPage = searchDao.searchComponents(requestDto, PageRequest.of(Math.max(0, pageNumber - 1), OverallUtil.getPageSize()));
         return componentPage.map(componentMapper::mapToResponseDto);
     }
 
@@ -176,7 +177,7 @@ public class ComponentServiceImpl implements ComponentService {
     @Override
     @Transactional(readOnly = true)
     public Page<ComponentInfoResponseDto> getComponentsByPage(Integer pageNumber) {
-        Page<Component> componentPage = componentRepository.findAll(PageRequest.of(--pageNumber, OverallUtil.getPageSize()));
+        Page<Component> componentPage = componentRepository.findAll(PageRequest.of(Math.max(0, pageNumber - 1), OverallUtil.getPageSize()));
         return componentPage.map(componentMapper::mapToResponseDto);
     }
 

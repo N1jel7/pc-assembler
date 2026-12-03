@@ -52,5 +52,6 @@ public class Component {
             joinColumns = @JoinColumn(name = "component_id"),
             inverseJoinColumns = @JoinColumn(name = "image_id")
     )
+    @OrderBy("sortOrder ASC, id ASC")
     private List<Image> images = new ArrayList<>();
 }

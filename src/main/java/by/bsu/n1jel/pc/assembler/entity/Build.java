@@ -18,6 +18,13 @@ import java.util.List;
 @Table(name = "builds")
 @Data
 public class Build {
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private by.bsu.n1jel.pc.assembler.entity.enums.BuildStatus status = by.bsu.n1jel.pc.assembler.entity.enums.BuildStatus.DRAFT;
+
+    @Column(name = "draft_key", length = 36)
+    private String draftKey;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id", nullable = false)
     @ToString.Exclude
@@ -33,7 +40,8 @@ public class Build {
 
     @ToString.Exclude // TODO временно
     @OneToMany(mappedBy = "build", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<BuildPartition> buildPartitions;
+    @Builder.Default
+    private List<BuildPartition> buildPartitions = new ArrayList<>();
 
     @Column(name = "name", nullable = false)
     private String name;
@@ -50,5 +58,6 @@ public class Build {
             joinColumns = @JoinColumn(name = "build_id"),
             inverseJoinColumns = @JoinColumn(name = "image_id")
     )
+    @OrderBy("sortOrder ASC, id ASC")
     private List<Image> images = new ArrayList<>();
 }

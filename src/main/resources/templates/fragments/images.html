@@ -39,17 +39,29 @@
             Оставить
           </label>
           <div class="upload-item__actions">
+            <button class="upload-item__btn" type="button" data-photo-first title="Сделать главным" aria-label="Сделать главным">★</button>
+            <button class="upload-item__btn" type="button" data-photo-prev title="Раньше" aria-label="Переместить раньше">←</button>
+            <button class="upload-item__btn" type="button" data-photo-next title="Позже" aria-label="Переместить позже">→</button>
             <button class="upload-item__btn" type="button" data-image-view>👁</button>
           </div>
         </div>
       </article>
     </div>
 
+    <p class="upload-hint">Первое оставленное фото — главное. ★ перемещает его в начало, стрелки меняют порядок. Изменения применятся при сохранении.</p>
     <input class="js-file-input input" type="file" name="images"
            accept="image/jpeg,image/png,image/webp,image/gif"
            th:multiple="${maxImages > 1}">
     <div class="js-file-preview upload-gallery"></div>
   </div>
+</div>
+
+<div th:fragment="cover(build)" class="build-cover" th:classappend="${not #lists.isEmpty(build.coverImages)} ? ' build-cover--auto'" role="img" th:aria-label="${build.name}">
+  <img th:if="${#lists.isEmpty(build.coverImages)}" th:src="${build.avatar}" alt="" loading="lazy">
+  <th:block th:unless="${#lists.isEmpty(build.coverImages)}">
+    <img th:each="photo, stat : ${build.coverImages}" th:src="${photo}" alt="" class="build-cover__part" th:classappend="'cover-part-' + ${stat.index}" loading="lazy">
+    <span class="build-cover__caption">PC ASSEMBLER · <span th:text="${build.name}"></span></span>
+  </th:block>
 </div>
 
 <!--

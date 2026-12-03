@@ -6,6 +6,10 @@ public record BuildFilterRequestDto(
         String query,
         String processor,
         BigDecimal priceFrom,
-        BigDecimal priceTo
+        BigDecimal priceTo,
+        String sort
 ) {
+    public BuildFilterRequestDto(String query, String processor, BigDecimal priceFrom, BigDecimal priceTo) {
+        this(query, processor, priceFrom, priceTo, null);
+    }
 }

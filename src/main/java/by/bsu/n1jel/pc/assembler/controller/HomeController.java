@@ -26,6 +26,7 @@ public class HomeController {
         model.addAttribute("pageSubtitle", "Конфигуратор ПК");
         model.addAttribute("stats", statisticService.getStatistics());
         model.addAttribute("latestComponents", componentService.getLatestComponents());
+        model.addAttribute("componentTypes", componentService.getAllComponentTypes());
         model.addAttribute("latestBuilds", buildService.getLatestBuilds());
         model.addAttribute("topProducers", producerService.getTopProducers());
         return "index";

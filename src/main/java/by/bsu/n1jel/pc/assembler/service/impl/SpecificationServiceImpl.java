@@ -107,7 +107,7 @@ public class SpecificationServiceImpl implements SpecificationService {
     @Override
     @Transactional(readOnly = true)
     public Page<SpecificationTypeInfoResponseDto> searchSpecificationTypes(SpecificationTypeFilterRequestDto requestDto, Integer pageNumber) {
-        Page<SpecificationType> specificationTypes = searchDao.searchSpecificationTypes(requestDto, PageRequest.of(--pageNumber, OverallUtil.getPageSize()));
+        Page<SpecificationType> specificationTypes = searchDao.searchSpecificationTypes(requestDto, PageRequest.of(Math.max(0, pageNumber - 1), OverallUtil.getPageSize()));
         return specificationTypes.map(specsMapper::mapTypeToResponse);
     }
 }

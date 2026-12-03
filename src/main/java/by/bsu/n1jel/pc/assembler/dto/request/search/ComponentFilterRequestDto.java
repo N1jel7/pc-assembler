@@ -8,6 +8,10 @@ public record ComponentFilterRequestDto(
         Long componentType,
         BigDecimal priceFrom,
         BigDecimal priceTo,
-        Boolean inStock
+        Boolean inStock,
+        String sort
 ) {
+    public ComponentFilterRequestDto(String query, Long producer, Long componentType, BigDecimal priceFrom, BigDecimal priceTo, Boolean inStock) {
+        this(query, producer, componentType, priceFrom, priceTo, inStock, null);
+    }
 }

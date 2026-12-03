@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public interface BuildRepository extends JpaRepository<Build, Long> {
+    java.util.Optional<Build> findByOwnerIdAndDraftKey(Long ownerId, String draftKey);
     List<Build> findByOwnerIdOrderByCreationDateDesc(Long ownerId);
     org.springframework.data.domain.Page<Build> findByVisibilityOrderByCreationDateDesc(
             BuildVisibility visibility,

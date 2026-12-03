@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org" th:attr="data-page=${activePage}">
-<head>
+<head><link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title th:text="${pageTitle}">PC ASSEMBLER</title>
@@ -14,10 +14,10 @@
     <div class="hero__grid">
       <div>
         <p class="eyebrow">PC ASSEMBLER</p>
-        <h1>Современный и стильный конфигуратор ПК</h1>
-        <p th:text="${pageSubtitle}">
-          Премиальный интерфейс для каталога компонентов и сборок.
-        </p>
+        <h1>Твой следующий ПК<br>начинается здесь.</h1>
+        <p>Подбери детали, проверь совместимость и собери конфигурацию под свои задачи.</p>
+        <form class="browse-home-search" method="get" th:action="@{/components}"><label class="visually-hidden" for="home-query">Поиск компонентов</label><input id="home-query" class="input" type="search" name="query" placeholder="Ryzen 7800, DDR5, RTX…" maxlength="200"><button class="button button--primary" type="submit">Найти деталь ↗</button></form>
+        <div class="browse-home-categories"><a th:each="type : ${componentTypes}" th:if="${type.code != null and (type.code.name() == 'CPU' or type.code.name() == 'GPU' or type.code.name() == 'RAM' or type.code.name() == 'SSD')}" th:href="@{/components(componentType=${type.id})}" th:text="${type.name}"></a></div>
 
         <div class="hero__actions">
           <a class="button button--primary" th:href="@{/builds/create}">Собрать ПК</a>
@@ -49,10 +49,10 @@
         <p class="eyebrow">Быстрый старт</p>
         <h2 style="margin:0 0 10px;">Что можно сделать</h2>
         <div class="kv-list">
-          <div class="kv"><span>Каталог</span><strong>Поиск и пагинация</strong></div>
-          <div class="kv"><span>Карточки</span><strong>Кликабельные детали</strong></div>
-          <div class="kv"><span>Сборки</span><strong>Выбор компонентов по слотам</strong></div>
-          <div class="kv"><span>Фото</span><strong>Загрузка и просмотр</strong></div>
+          <div class="kv"><span>Подбор</span><strong>Детали с проверкой совместимости</strong></div>
+          <div class="kv"><span>Черновики</span><strong>Автосохранение после выбора</strong></div>
+          <div class="kv"><span>Доступ</span><strong>Личные и публичные сборки</strong></div>
+          <div class="kv"><span>Результат</span><strong>Готовый ПК и фотографии</strong></div>
         </div>
       </div>
     </div>
@@ -80,7 +80,7 @@
   <section class="page-hero">
     <div>
       <p class="eyebrow">Популярные сборки</p>
-      <h2 style="margin:0;">Готовые тестовые сборки</h2>
+      <h2 style="margin:0;">Вдохновись готовыми сборками</h2>
       <p>Открой карточку, чтобы увидеть детали и состав каждого компьютера.</p>
     </div>
     <a class="button button--ghost" th:href="@{/builds}">Все сборки</a>
@@ -89,7 +89,7 @@
   <section class="cards-grid" style="margin-bottom:30px;">
     <article class="card card--hover" th:each="build : ${latestBuilds}">
       <a class="card__media" th:href="@{/builds/{id}(id=${build.getBuildId()})}">
-        <img th:src="${build.avatar}" th:alt="${build.getName()}">
+        <div th:replace="~{fragments/images :: cover(${build})}"></div>
       </a>
       <div class="card__body">
         <div class="card__top">
@@ -97,7 +97,7 @@
             <h3><a th:href="@{/builds/{id}(id=${build.getBuildId()})}" th:text="${build.name}">Build</a></h3>
             <div class="card__meta" th:text="${#temporals.format(build.getCreationDate(), 'dd.MM.yyyy')}">01.01.2026</div>
           </div>
-          <span class="badge badge--green" th:text="${build.getFilledSlots()} + '/8'">8/8</span>
+          <span class="badge badge--green">Готова</span>
         </div>
 
         <div class="card__stats">
@@ -115,8 +115,8 @@
   <section class="page-hero">
     <div>
       <p class="eyebrow">Компоненты</p>
-      <h2 style="margin:0;">Хорошо видимые карточки каталога</h2>
-      <p>Имя, картинка, стоимость и количество на складе.</p>
+      <h2 style="margin:0;">Найди подходящие комплектующие</h2>
+      <p>Сравни цены, проверь параметры и выбери свою деталь.</p>
     </div>
     <a class="button button--ghost" th:href="@{/components}">Все компоненты</a>
   </section>
@@ -152,33 +152,33 @@
     <div>
       <p class="eyebrow">Построй свой ПК</p>
       <h2 style="margin:0;">Логика выбора компонентов</h2>
-      <p>Нажимаешь на слот в сборке → открывается каталог компонентов с нужным типом.</p>
+      <p>От первой детали до готовой конфигурации — в одном окне.</p>
     </div>
   </section>
 
   <div class="cards-grid">
     <article class="card">
       <div class="card__body">
-        <h3>1. Выбери сборку</h3>
-        <p class="card__meta">Создай новую или открой готовую.</p>
+        <h3>1. Начни с детали</h3>
+        <p class="card__meta">Открой конфигуратор и выбери любой компонент.</p>
       </div>
     </article>
     <article class="card">
       <div class="card__body">
-        <h3>2. Выбери компонент</h3>
-        <p class="card__meta">Откроется отфильтрованный каталог.</p>
+        <h3>2. Подбери остальное</h3>
+        <p class="card__meta">Совместимые варианты отмечены прямо в подборе.</p>
       </div>
     </article>
     <article class="card">
       <div class="card__body">
-        <h3>3. Вернись обратно</h3>
-        <p class="card__meta">Выбранная деталь встанет в нужный слот.</p>
+        <h3>3. Продолжи позже</h3>
+        <p class="card__meta">Черновик автоматически остаётся в личном кабинете.</p>
       </div>
     </article>
     <article class="card">
       <div class="card__body">
-        <h3>4. Сохрани результат</h3>
-        <p class="card__meta">После успешного заполения всех позиций сборка сохранится в базу данных</p>
+        <h3>4. Заверши сборку</h3>
+        <p class="card__meta">Проверь результат и выбери, с кем им поделиться.</p>
       </div>
     </article>
   </div>

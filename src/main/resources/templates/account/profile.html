@@ -1,31 +1,15 @@
-<!doctype html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Личный кабинет</title><link rel="stylesheet" th:href="@{/assets/css/styles.css}"></head>
-<body>
-<div th:replace="~{fragments/header :: header('account')}"></div>
-<main class="container page-shell">
-  <section class="page-hero"><div><p class="eyebrow">Личный кабинет</p><h1 th:text="${profile.displayName}"></h1><p th:text="${profile.email}"></p></div><a class="button button--primary" th:href="@{/builds/create}">+ Создать сборку</a></section>
-  <section><h2>Мои сборки</h2><p>Публичными сборками можно делиться по ссылке. Приватные доступны тебе и администратору.</p>
-    <div class="empty-state" th:if="${#lists.isEmpty(myBuilds)}">У тебя пока нет сборок. Создай первую!</div>
-    <div class="cards-grid">
-      <article class="card" th:each="build : ${myBuilds}">
-        <a class="card__media" th:href="@{/builds/{id}(id=${build.buildId})}"><img th:src="${build.avatar}" th:alt="${build.name}"></a>
-        <div class="card__body"><h3 th:text="${build.name}"></h3><span class="badge" th:text="${build.visibility.name() == 'PUBLIC' ? 'Публичная' : 'Приватная'}"></span><p th:text="${build.price} + ' BYN'"></p>
-          <div class="card__actions"><a class="button button--ghost" th:href="@{/builds/{id}/edit(id=${build.buildId})}">Редактировать</a>
-            <form method="post" th:action="@{/builds/{id}/delete(id=${build.buildId})}" onsubmit="return confirm('Удалить сборку?')"><button class="button button--danger" type="submit">Удалить</button></form>
-          </div>
-        </div>
-      </article>
-    </div>
-  </section>
-  <section class="panel account-password"><div class="panel__body"><h2>Сменить пароль</h2>
-    <p class="alert alert--error" role="alert" th:if="${formError}" th:text="${formError}"></p>
-    <form class="form" method="post" th:action="@{/account/password}">
-      <div class="field"><label for="old">Текущий пароль</label><input id="old" class="input" name="currentPassword" type="password" autocomplete="current-password" required></div>
-      <div class="field"><label for="new">Новый пароль</label><input id="new" class="input" name="password" type="password" minlength="10" autocomplete="new-password" required></div>
-      <div class="field"><label for="confirmation">Повтори новый пароль</label><input id="confirmation" class="input" name="confirmation" type="password" autocomplete="new-password" required></div>
-      <p>После смены пароля потребуется войти заново на всех устройствах.</p><button class="button button--primary" type="submit">Сменить пароль</button>
-    </form>
-  </div></section>
-</main><div th:replace="~{fragments/footer :: footer}"></div>
-</body></html>
+<!doctype html><html lang="ru" xmlns:th="http://www.thymeleaf.org"><head><link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg}"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Мои сборки</title><link rel="stylesheet" th:href="@{/assets/css/styles.css}"></head><body><div th:replace="~{fragments/header :: header('account')}"></div><main class="container page-shell browse-page">
+<header class="browse-heading"><div><p class="eyebrow" th:text="'ЛИЧНЫЙ КАБИНЕТ · ' + ${profile.displayName}"></p><h1>Мои сборки</h1><p>Продолжай черновики, находи готовые конфигурации и делись результатом.</p></div><a class="button button--primary" th:href="@{/builds/create}">＋ Новая сборка</a></header>
+<form id="browse-form" class="browse-filter-panel" data-search-form method="get" th:action="@{/account}"><div th:replace="~{fragments/browse :: search('Найти свою сборку по названию или компоненту')}"></div><div th:replace="~{fragments/browse :: buildFilters}"></div><p class="browse-network-error" data-search-error role="alert" hidden></p></form>
+<section data-search-results aria-label="Результаты поиска">
+<div class="browse-tabs"><a data-search-link th:href="${searchLinks.tab('', '')}" th:classappend="${status == null and visibility == null ? 'is-active' : ''}">Все сборки</a><a data-search-link th:href="${searchLinks.tab('status','DRAFT')}" th:classappend="${status != null and status.name() == 'DRAFT' ? 'is-active' : ''}">Черновики</a><a data-search-link th:href="${searchLinks.tab('status','READY')}" th:classappend="${status != null and status.name() == 'READY' ? 'is-active' : ''}">Готовые</a><a data-search-link th:href="${searchLinks.tab('visibility','PUBLIC')}" th:classappend="${visibility != null and visibility.name() == 'PUBLIC' ? 'is-active' : ''}">Публичные</a></div>
+<div class="browse-results-toolbar"><div th:replace="~{fragments/browse :: summary}"></div><label th:replace="~{fragments/browse :: sort('builds')}"></label></div>
+<div class="browse-grid"><article class="browse-card" th:each="build : ${myBuilds}">
+  <a class="browse-card__image" th:href="${build.status.name() == 'DRAFT' ? '/builds/' + build.buildId + '/edit' : '/builds/' + build.buildId}"><div th:replace="~{fragments/images :: cover(${build})}"></div><span class="browse-card__category" th:text="${build.status.name() == 'DRAFT' ? 'Черновик' : 'Готова'}"></span></a>
+  <div class="browse-card__body"><p class="browse-card__brand" th:text="${build.visibility.name() == 'PUBLIC' ? '◎ Публичная' : '◈ Приватная'}"></p><h2><a data-search-title th:href="${build.status.name() == 'DRAFT' ? '/builds/' + build.buildId + '/edit' : '/builds/' + build.buildId}" th:text="${build.name}"></a></h2><p class="browse-muted" th:text="${#temporals.format(build.creationDate, 'dd.MM.yyyy')}"></p><div class="browse-card__price" th:text="${#numbers.formatDecimal(build.price, 1, 'WHITESPACE', 2, 'COMMA')} + ' BYN'"></div>
+    <div class="browse-card__actions"><a class="button button--ghost button--sm" th:href="@{/builds/{id}/edit(id=${build.buildId})}" th:text="${build.status.name() == 'DRAFT' ? 'Продолжить сборку →' : 'Редактировать'}"></a><form method="post" th:action="@{/builds/{id}/delete(id=${build.buildId})}" onsubmit="return confirm('Удалить сборку?')"><button class="browse-icon-button is-danger" type="submit" th:aria-label="'Удалить сборку: ' + ${build.name}" title="Удалить сборку">×</button></form></div>
+  </div>
+</article></div>
+<th:block th:if="${#lists.isEmpty(myBuilds)}"><div th:replace="~{fragments/browse :: empty('Здесь пока нет сборок', 'Создай первый ПК или измени условия поиска. Черновики сохраняются автоматически.')}"></div></th:block><nav th:replace="~{fragments/browse :: pagination}"></nav></section>
+<details class="browse-account-settings" th:open="${formError != null}"><summary><span>Настройки аккаунта</span><small th:text="${profile.email}"></small></summary><div class="browse-account-settings__body"><h2>Сменить пароль</h2><p class="alert alert--error" role="alert" th:if="${formError}" th:text="${formError}"></p><form class="form" method="post" th:action="@{/account/password}"><div class="field"><label for="old">Текущий пароль</label><input id="old" class="input" name="currentPassword" type="password" autocomplete="current-password" required></div><div class="field"><label for="new">Новый пароль</label><input id="new" class="input" name="password" type="password" minlength="10" autocomplete="new-password" required></div><div class="field"><label for="confirmation">Повтори новый пароль</label><input id="confirmation" class="input" name="confirmation" type="password" autocomplete="new-password" required></div><p class="browse-muted">После смены пароля потребуется войти заново на всех устройствах.</p><button class="button button--primary" type="submit">Сменить пароль</button></form></div></details>
+</main><div th:replace="~{fragments/footer :: footer}"></div></body></html>

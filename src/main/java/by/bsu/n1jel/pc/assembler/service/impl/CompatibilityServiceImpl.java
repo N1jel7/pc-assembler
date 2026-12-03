@@ -32,6 +32,7 @@ import static by.bsu.n1jel.pc.assembler.exception.common.ResourceExceptionFactor
 public class CompatibilityServiceImpl implements CompatibilityService {
 
     private final BuildRepository buildRepository;
+    private final by.bsu.n1jel.pc.assembler.repository.BuildPartitionRepository partitions;
     private final ComponentRepository componentRepository;
     private final SpecificationTypeRepository specificationTypeRepository;
     private final List<CompatibilityRule> rules;
@@ -90,9 +91,7 @@ public class CompatibilityServiceImpl implements CompatibilityService {
                 .orElseThrow(() -> buildNotFoundException(buildId));
         access.read(build);
 
-        return build.getBuildPartitions() == null
-                ? List.of()
-                : build.getBuildPartitions().stream()
+        return partitions.findByBuildId(buildId).stream()
                         .filter(partition -> partition.getComponent().getComponentType().getCode() != null)
                         .map(partition -> toPart(partition.getComponent(), partition.getQuantity()))
                         .toList();
