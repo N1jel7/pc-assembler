@@ -32,7 +32,7 @@
   <form class="form-grid"
         data-build-form
         th:object="${buildForm}"
-        th:attr="action=${mode == 'create' ? '/builds/create' : '/builds/' + buildId + '/edit'}"
+        th:action="${mode == 'create' ? '/builds/create' : '/builds/' + buildId + '/edit'}"
         method="post"
         enctype="multipart/form-data">
 
@@ -48,6 +48,14 @@
         <div class="field">
           <label for="build-name">Название сборки</label>
           <input class="input" id="build-name" type="text" th:field="*{name}" required>
+        </div>
+        <div class="field">
+          <label for="build-visibility">Кто может видеть сборку</label>
+          <select class="select" id="build-visibility" th:field="*{visibility}">
+            <option value="PRIVATE">Приватная — только я и администратор</option>
+            <option value="PUBLIC">Публичная — доступна всем по ссылке и в каталоге</option>
+          </select>
+          <small>Настройка распространяется и на фотографии сборки.</small>
         </div>
 
         <div class="detail-grid">

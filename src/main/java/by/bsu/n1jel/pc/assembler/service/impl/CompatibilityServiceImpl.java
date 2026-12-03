@@ -1,5 +1,7 @@
 package by.bsu.n1jel.pc.assembler.service.impl;
 
+import by.bsu.n1jel.pc.assembler.security.BuildAccess;
+
 import by.bsu.n1jel.pc.assembler.compatibility.BuildPart;
 import by.bsu.n1jel.pc.assembler.compatibility.CompatibilityContext;
 import by.bsu.n1jel.pc.assembler.compatibility.CompatibilityRule;
@@ -33,6 +35,7 @@ public class CompatibilityServiceImpl implements CompatibilityService {
     private final ComponentRepository componentRepository;
     private final SpecificationTypeRepository specificationTypeRepository;
     private final List<CompatibilityRule> rules;
+    private final BuildAccess access;
 
     @Override
     @Transactional(readOnly = true)
@@ -56,6 +59,7 @@ public class CompatibilityServiceImpl implements CompatibilityService {
     @Override
     @Transactional(readOnly = true)
     public Map<Long, List<CompatibilityIssueDto>> checkCandidates(Long buildId, Collection<Long> componentIds) {
+        access.requireEdit(buildId);
         List<BuildPart> buildParts = buildParts(buildId);
         Map<String, String> specNames = specNames();
 
@@ -84,6 +88,7 @@ public class CompatibilityServiceImpl implements CompatibilityService {
     private List<BuildPart> buildParts(Long buildId) {
         Build build = buildRepository.findById(buildId)
                 .orElseThrow(() -> buildNotFoundException(buildId));
+        access.read(build);
 
         return build.getBuildPartitions() == null
                 ? List.of()

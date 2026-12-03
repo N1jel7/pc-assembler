@@ -1660,3 +1660,9 @@ input[type="file"]::-webkit-file-upload-button:hover {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--line);
 }
+
+.account-shell { max-width: 560px; }
+.account-password { max-width: 600px; margin-top: 32px; }
+.account-user { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; border-bottom: 1px solid var(--line); padding: 16px 0; }
+.account-user p { margin: 4px 0; }
+.header-actions form, .card__actions form { margin: 0; }

@@ -36,6 +36,26 @@ class UploadErrorsTest extends AbstractIntegrationTest {
     private record FilePart(String filename, String contentType, int size) {
     }
 
+    private String csrfToken;
+
+    @org.junit.jupiter.api.BeforeEach
+    void loginOnRealServer() throws Exception {
+        String login = getPage("/login");
+        String token = tokenFrom(login);
+        HttpResponse<String> response = client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/login"))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString("email=admin%40test.local&password=TestAdminPassword123!&_csrf="
+                        + java.net.URLEncoder.encode(token, StandardCharsets.UTF_8))).build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(302);
+        csrfToken = tokenFrom(getPage("/account"));
+    }
+
+    private String tokenFrom(String html) {
+        var matcher = java.util.regex.Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"").matcher(html);
+        assertThat(matcher.find()).as("CSRF token in form").isTrue();
+        return matcher.group(1);
+    }
+
     private HttpResponse<String> postMultipart(String path, String referer, Map<String, String> fields,
                                                List<FilePart> files) throws Exception {
         String boundary = "----test" + UUID.randomUUID();
@@ -54,6 +74,7 @@ class UploadErrorsTest extends AbstractIntegrationTest {
         body.write(("--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
 
         HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+                .header("X-CSRF-TOKEN", csrfToken)
                 .header("Content-Type", "multipart/form-data; boundary=" + boundary)
                 .POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()));
         if (referer != null) {

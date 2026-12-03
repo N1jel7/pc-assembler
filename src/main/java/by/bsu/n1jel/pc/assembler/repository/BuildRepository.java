@@ -1,5 +1,7 @@
 package by.bsu.n1jel.pc.assembler.repository;
 
+import by.bsu.n1jel.pc.assembler.entity.enums.BuildVisibility;
+
 import by.bsu.n1jel.pc.assembler.dto.response.StatsInfoResponseDto;
 import by.bsu.n1jel.pc.assembler.entity.Build;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -10,6 +12,13 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public interface BuildRepository extends JpaRepository<Build, Long> {
+    List<Build> findByOwnerIdOrderByCreationDateDesc(Long ownerId);
+    org.springframework.data.domain.Page<Build> findByVisibilityOrderByCreationDateDesc(
+            BuildVisibility visibility,
+            org.springframework.data.domain.Pageable pageable);
+
+    @Query("select b from Build b join b.images i where i.id = :imageId")
+    java.util.Optional<Build> findByImageId(Long imageId);
 
     @Query(value = "SELECT calculate_build_cost(:buildId)", nativeQuery = true)
     BigDecimal getBuildPrice(@Param("buildId") Long buildId);

@@ -33,7 +33,7 @@
     <div class="panel__body">
       <form class="form"
             th:object="${specificationTypeForm}"
-            th:attr="action=${mode == 'create' ? '/specification-types/create' : '/specification-types/' + specificationTypeForm.id + '/edit'}"
+            th:action="${mode == 'create' ? '/specification-types/create' : '/specification-types/' + specificationTypeForm.id + '/edit'}"
             method="post">
 
         <!--<input type="hidden" th:field="*{id}">-->

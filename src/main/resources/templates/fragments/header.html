@@ -22,10 +22,12 @@
 
       <a class="nav__link"
          th:classappend="${activePage == 'specification-types'} ? ' is-active'"
+         th:if="${isAdmin}"
          th:href="@{/specification-types}">Типы характеристик</a>
 
       <a class="nav__link"
          th:classappend="${activePage == 'producers'} ? ' is-active'"
+         th:if="${isAdmin}"
          th:href="@{/producers}">Производители</a>
 
       <a class="nav__link"
@@ -34,8 +36,12 @@
     </nav>
 
     <div class="header-actions">
-      <a class="button button--ghost button--sm" th:href="@{/components/create}">+ Компонент</a>
+      <a class="button button--ghost button--sm" th:if="${isAdmin}" th:href="@{/components/create}">+ Компонент</a>
       <a class="button button--primary button--sm" th:href="@{/builds/create}">+ Сборка</a>
+      <a class="button button--ghost button--sm" th:if="${isAdmin}" th:href="@{/admin/users}">Управление</a>
+      <a class="button button--ghost button--sm" th:if="${signedIn}" th:href="@{/account}">Мой кабинет</a>
+      <a class="button button--ghost button--sm" th:unless="${signedIn}" th:href="@{/login}">Войти</a>
+      <form method="post" th:if="${signedIn}" th:action="@{/logout}"><button class="button button--ghost button--sm" type="submit">Выйти</button></form>
     </div>
   </div>
 

@@ -1,5 +1,11 @@
 package by.bsu.n1jel.pc.assembler.service.impl;
 
+import by.bsu.n1jel.pc.assembler.entity.enums.BuildVisibility;
+
+import by.bsu.n1jel.pc.assembler.security.CurrentUser;
+
+import by.bsu.n1jel.pc.assembler.security.BuildAccess;
+
 import by.bsu.n1jel.pc.assembler.dao.SearchDao;
 import by.bsu.n1jel.pc.assembler.dto.request.create.BuildCreateRequestDto;
 import by.bsu.n1jel.pc.assembler.dto.request.create.BuildPartitionCreateRequestDto;
@@ -47,6 +53,8 @@ public class BuildServiceImpl implements BuildService {
     private final ComponentRepository componentRepository;
     private final SearchDao searchDao;
     private final ImageService imageService;
+    private final CurrentUser currentUser;
+    private final BuildAccess access;
 
     private BuildPartition findBuildPartitionById(Long buildPartitionId) {
         return partitionRepository.findById(buildPartitionId)
@@ -73,7 +81,14 @@ public class BuildServiceImpl implements BuildService {
     @Override
     @Transactional(readOnly = true)
     public List<BuildInfoResponseDto> getLatestBuilds() {
-        return buildMapper.mapToResponseDto(buildRepository.findLatestBuilds(OverallUtil.getLatestObjectSize()));
+        return buildMapper.mapToResponseDto(buildRepository.findByVisibilityOrderByCreationDateDesc(
+                BuildVisibility.PUBLIC,
+                PageRequest.of(0, OverallUtil.getLatestObjectSize())).getContent());
+    }
+
+    @Override @Transactional(readOnly = true)
+    public List<BuildInfoResponseDto> getMyBuilds() {
+        return buildMapper.mapToResponseDto(buildRepository.findByOwnerIdOrderByCreationDateDesc(currentUser.required().getId()));
     }
 
     @Override
@@ -86,20 +101,24 @@ public class BuildServiceImpl implements BuildService {
     @Override
     @Transactional(readOnly = true)
     public Page<BuildInfoResponseDto> getAllBuildsByPage(Integer pageNumber) {
-        Page<Build> buildPage = buildRepository.findAll(PageRequest.of(--pageNumber, OverallUtil.getPageSize()));
+        Page<Build> buildPage = buildRepository.findByVisibilityOrderByCreationDateDesc(
+                BuildVisibility.PUBLIC,
+                PageRequest.of(--pageNumber, OverallUtil.getPageSize()));
         return buildPage.map(buildMapper::mapToResponseDto);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<BuildInfoResponseDto> getAllBuilds() {
-        return buildMapper.mapToResponseDto(buildRepository.findAll());
+        return buildMapper.mapToResponseDto(buildRepository.findAll().stream().filter(access::canRead).toList());
     }
 
     @Override
     @Transactional
     public BuildInfoResponseDto createBuild(BuildCreateRequestDto requestDto) {
         Build createdBuild = Build.builder()
+                .owner(currentUser.required())
+                .visibility(requestDto.getVisibility() == null ? BuildVisibility.PRIVATE : requestDto.getVisibility())
                 .name(requestDto.getName())
                 .build();
 
@@ -109,13 +128,16 @@ public class BuildServiceImpl implements BuildService {
     @Override
     @Transactional(readOnly = true)
     public BuildInfoResponseDto getBuildById(Long buildId) {
-        return buildMapper.mapToResponseDto(findBuildById(buildId));
+        Build build = findBuildById(buildId);
+        access.read(build);
+        return buildMapper.mapToResponseDto(build);
     }
 
     @Override
     @Transactional
     public BuildInfoResponseDto editBuildInfo(BuildEditRequestDto requestDto) {
         Build buildFromDb = findBuildById(requestDto.getBuildId());
+        access.edit(buildFromDb);
         buildMapper.updateBuild(buildFromDb, requestDto);
 
         if (requestDto.getQuantities() != null) {
@@ -147,6 +169,7 @@ public class BuildServiceImpl implements BuildService {
     @Transactional
     public BuildInfoResponseDto deleteBuildById(Long buildId) {
         Build buildFromDb = findBuildById(buildId);
+        access.edit(buildFromDb);
         BuildInfoResponseDto responseDto = buildMapper.mapToResponseDto(buildFromDb);
         imageService.removeFromStorage(buildFromDb.getImages());
         buildRepository.delete(buildFromDb);
@@ -174,6 +197,7 @@ public class BuildServiceImpl implements BuildService {
     @Transactional
     public ImageInfoResponseDto addImage(Long buildId, MultipartFile file) {
         Build build = findBuildById(buildId);
+        access.edit(build);
         if (build.getImages().size() >= OverallUtil.getMaxImagesSize()) {
             throw new ImageValidationException("У сборки может быть не больше %d фото".formatted(OverallUtil.getMaxImagesSize()));
         }
@@ -187,6 +211,7 @@ public class BuildServiceImpl implements BuildService {
     public BuildPartitionInfoResponseDto createOrEditPartition(BuildPartitionCreateRequestDto requestDto) {
 
         Build build = findBuildById(requestDto.getBuildId());
+        access.edit(build);
 
         Component component = findComponentById(requestDto.getComponentId());
         Long findableComponentTypeId = component.getComponentType().getId();
@@ -203,13 +228,16 @@ public class BuildServiceImpl implements BuildService {
     @Override
     @Transactional(readOnly = true)
     public List<BuildPartitionInfoResponseDto> getAllBuildPartitions() {
-        return buildMapper.mapToPartitionResponseDto(partitionRepository.findAll());
+        return buildMapper.mapToPartitionResponseDto(partitionRepository.findAll().stream()
+                .filter(p -> access.canRead(p.getBuild())).toList());
     }
 
     @Override
     @Transactional(readOnly = true)
     public BuildPartitionInfoResponseDto getBuildPartitionById(Long buildPartitionId) {
-        return buildMapper.mapToPartitionResponseDto(findBuildPartitionById(buildPartitionId));
+        BuildPartition partition = findBuildPartitionById(buildPartitionId);
+        access.read(partition.getBuild());
+        return buildMapper.mapToPartitionResponseDto(partition);
     }
 
     @Override
@@ -221,6 +249,7 @@ public class BuildServiceImpl implements BuildService {
                 .build(findBuildById(requestDto.getBuildId()))
                 .quantity(requestDto.getQuantity())
                 .build();
+        access.edit(createdBuildPartition.getBuild());
         validateQuantity(createdBuildPartition.getComponent(), createdBuildPartition.getQuantity());
 
         return buildMapper.mapToPartitionResponseDto(partitionRepository.save(createdBuildPartition));
@@ -230,6 +259,7 @@ public class BuildServiceImpl implements BuildService {
     @Transactional
     public BuildPartitionInfoResponseDto editBuildPartitionInfo(BuildPartitionEditRequestDto requestDto) {
         BuildPartition buildPartitionFromDb = findBuildPartitionById(requestDto.buildPartitionId());
+        access.edit(buildPartitionFromDb.getBuild());
         buildPartitionFromDb = buildMapper.updatePartition(buildPartitionFromDb, requestDto);
         editDifficultBuildPartitionInfo(buildPartitionFromDb, requestDto);
         validateQuantity(buildPartitionFromDb.getComponent(), buildPartitionFromDb.getQuantity());
@@ -241,6 +271,7 @@ public class BuildServiceImpl implements BuildService {
     @Transactional
     public BuildPartitionInfoResponseDto deleteBuildPartitionById(Long buildPartitionId) {
         BuildPartition buildPartitionFromDb = findBuildPartitionById(buildPartitionId);
+        access.edit(buildPartitionFromDb.getBuild());
         BuildPartitionInfoResponseDto responseDto = buildMapper.mapToPartitionResponseDto(buildPartitionFromDb);
         partitionRepository.delete(buildPartitionFromDb);
         return responseDto;

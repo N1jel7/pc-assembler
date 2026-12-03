@@ -21,6 +21,7 @@ import java.util.List;
 public interface BuildMapper {
 
     @Mapping(target = "partitions", source = "buildPartitions")
+    @Mapping(target = "ownerId", source = "owner.id")
     @Mapping(target = "buildId", source = "id")
     @Mapping(target = "avatar", source = "build", qualifiedByName = "getDefaultAvatar")
     @Mapping(target = "images", source = "images", qualifiedByName = "getImages")
@@ -52,6 +53,7 @@ public interface BuildMapper {
     @Mapping(target = "images", ignore = true)
     @Mapping(target = "buildPartitions", ignore = true)
     @Mapping(target = "creationDate", ignore = true)
+    @Mapping(target = "owner", ignore = true)
     Build updateBuild(@MappingTarget Build build, BuildEditRequestDto requestDto);
 
     @Named("getComponentTypeName")

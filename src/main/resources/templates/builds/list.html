@@ -76,7 +76,7 @@
 
         <div class="card__actions">
           <a class="button button--ghost button--sm" th:href="@{/builds/{id}(id=${build.getBuildId()})}">Подробнее</a>
-          <a class="button button--ghost button--sm" th:href="@{/builds/{id}/edit(id=${build.getBuildId()})}">Изменить</a>
+          <a th:if="${isAdmin or (currentUserId != null and currentUserId == build.ownerId)}" class="button button--ghost button--sm" th:href="@{/builds/{id}/edit(id=${build.getBuildId()})}">Изменить</a>
         </div>
       </div>
     </article>

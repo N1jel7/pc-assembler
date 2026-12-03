@@ -31,7 +31,7 @@
 
   <form class="form-grid"
         th:object="${component}"
-        th:attr="action=${mode == 'create' ? '/components/create' : '/components/' + component.id + '/edit'}"
+        th:action="${mode == 'create' ? '/components/create' : '/components/' + component.id + '/edit'}"
         method="post"
         enctype="multipart/form-data">
 

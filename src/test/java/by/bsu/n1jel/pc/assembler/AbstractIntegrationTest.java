@@ -27,7 +27,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
+@org.springframework.security.test.context.support.WithMockUser(username = "admin@test.local", roles = "ADMIN")
+@org.springframework.test.context.TestPropertySource(properties = {
+        "app.admin.email=admin@test.local", "app.admin.password=TestAdminPassword123!"
+})
 public abstract class AbstractIntegrationTest {
+
+    @Autowired private org.springframework.web.context.WebApplicationContext webContext;
+
+    @org.junit.jupiter.api.BeforeEach
+    void secureRequests() {
+        mockMvc = org.springframework.test.web.servlet.setup.MockMvcBuilders.webAppContextSetup(webContext)
+                .apply(org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity())
+                .defaultRequest(get("/").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()))
+                .build();
+    }
 
     @Autowired
     protected MockMvc mockMvc;

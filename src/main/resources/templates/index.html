@@ -22,7 +22,7 @@
         <div class="hero__actions">
           <a class="button button--primary" th:href="@{/builds/create}">Собрать ПК</a>
           <a class="button button--ghost" th:href="@{/components}">Открыть компоненты</a>
-          <a class="button button--ghost" th:href="@{/producers}">Производители</a>
+          <a class="button button--ghost" th:if="${isAdmin}" th:href="@{/producers}">Производители</a>
         </div>
 
         <div class="stat-grid" style="margin-top:24px;">
@@ -106,7 +106,7 @@
 
         <div class="card__actions">
           <a class="button button--ghost button--sm" th:href="@{/builds/{id}(id=${build.getBuildId()})}">Подробнее</a>
-          <a class="button button--ghost button--sm" th:href="@{/builds/{id}/edit(id=${build.getBuildId()})}">Изменить</a>
+          <a th:if="${isAdmin or (currentUserId != null and currentUserId == build.ownerId)}" class="button button--ghost button--sm" th:href="@{/builds/{id}/edit(id=${build.getBuildId()})}">Изменить</a>
         </div>
       </div>
     </article>
@@ -142,7 +142,7 @@
 
         <div class="card__actions">
           <a class="button button--ghost button--sm" th:href="@{/components/{id}(id=${component.getId()})}">Подробнее</a>
-          <a class="button button--ghost button--sm" th:href="@{/components/{id}/edit(id=${component.getId()})}">Изменить</a>
+          <a th:if="${isAdmin}" class="button button--ghost button--sm" th:href="@{/components/{id}/edit(id=${component.getId()})}">Изменить</a>
         </div>
       </div>
     </article>

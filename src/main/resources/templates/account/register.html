@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Регистрация</title><link rel="stylesheet" th:href="@{/assets/css/styles.css}"></head>
+<body>
+<div th:replace="~{fragments/header :: header('account')}"></div>
+<main class="container page-shell account-shell"><section class="panel"><div class="panel__body">
+  <p class="eyebrow">Собери свой ПК</p><h1>Регистрация</h1>
+  <p class="alert alert--error" role="alert" th:if="${formError}" th:text="${formError}"></p>
+  <form class="form" method="post" th:action="@{/register}">
+    <div class="field"><label for="name">Имя</label><input id="name" class="input" name="name" th:value="${name}" autocomplete="name" maxlength="100" required></div>
+    <div class="field"><label for="email">Email</label><input id="email" class="input" name="email" th:value="${email}" type="email" autocomplete="username" maxlength="254" required></div>
+    <div class="field"><label for="password">Пароль</label><input id="password" class="input" name="password" type="password" minlength="10" autocomplete="new-password" required><small>Не меньше 10 символов.</small></div>
+    <div class="field"><label for="confirmation">Повтори пароль</label><input id="confirmation" class="input" name="confirmation" type="password" autocomplete="new-password" required></div>
+    <button class="button button--primary" type="submit">Создать аккаунт</button><a th:href="@{/login}">Уже есть аккаунт</a>
+  </form>
+</div></section></main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body></html>

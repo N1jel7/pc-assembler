@@ -1,5 +1,7 @@
 package by.bsu.n1jel.pc.assembler.service.impl;
 
+import by.bsu.n1jel.pc.assembler.security.ImageAccess;
+
 import by.bsu.n1jel.pc.assembler.dto.request.image.DeleteImageRequestDto;
 import by.bsu.n1jel.pc.assembler.dto.request.image.LoadImageRequestDto;
 import by.bsu.n1jel.pc.assembler.dto.response.ImageContentResponseDto;
@@ -49,6 +51,7 @@ public class ImageServiceImpl implements ImageService {
 
     private final MinioClient minioClient;
     private final ImageRepository imageRepository;
+    private final ImageAccess access;
 
     @PostConstruct
     public void initializeBuckets() {
@@ -75,6 +78,7 @@ public class ImageServiceImpl implements ImageService {
     @Transactional
     public ImageInfoResponseDto delete(DeleteImageRequestDto request) {
         Image image = findImageById(request.id());
+        access.delete(image);
         ImageInfoResponseDto responseDto = ImageUrlUtil.toInfo(image);
 
         imageRepository.unlinkFromComponents(image.getId());
@@ -96,6 +100,7 @@ public class ImageServiceImpl implements ImageService {
     @Transactional(readOnly = true)
     public ImageContentResponseDto loadContent(Long imageId) {
         Image image = findImageById(imageId);
+        access.read(image);
 
         try (InputStream inputStream = minioClient.getObject(GetObjectArgs.builder()
                 .bucket(image.getBucket())
@@ -110,6 +115,7 @@ public class ImageServiceImpl implements ImageService {
     @Override
     @Transactional
     public Image store(MultipartFile file, ObjectType objectType, Long objectId) {
+        access.store(objectType, objectId);
         validate(file);
 
         String bucket = BUCKET_BY_TYPE.get(objectType);

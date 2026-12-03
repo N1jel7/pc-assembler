@@ -1,5 +1,7 @@
 package by.bsu.n1jel.pc.assembler.service.impl;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import by.bsu.n1jel.pc.assembler.dao.SearchDao;
 import by.bsu.n1jel.pc.assembler.dto.request.create.ComponentCreateRequestDto;
 import by.bsu.n1jel.pc.assembler.dto.request.create.ComponentTypeCreateRequestDto;
@@ -86,6 +88,7 @@ public class ComponentServiceImpl implements ComponentService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public ComponentInfoResponseDto createComponent(ComponentCreateRequestDto requestDto) {
         Component createdComponent = Component.builder()
                 .name(requestDto.getName())
@@ -120,6 +123,7 @@ public class ComponentServiceImpl implements ComponentService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public ComponentInfoResponseDto createComponent(ComponentCreateRequestDto requestDto, List<MultipartFile> images) {
         Component component = findComponentById(createComponent(requestDto).getId());
         imageService.syncImages(component.getImages(), List.of(), images, ObjectType.COMPONENT, component.getId());
@@ -128,6 +132,7 @@ public class ComponentServiceImpl implements ComponentService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public ComponentInfoResponseDto editComponentInfo(ComponentEditRequestDto requestDto, List<Long> keptImageIds, List<MultipartFile> images) {
         editComponentInfo(requestDto);
         Component component = findComponentById(requestDto.getId());
@@ -137,6 +142,7 @@ public class ComponentServiceImpl implements ComponentService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public ImageInfoResponseDto addImage(Long componentId, MultipartFile file) {
         Component component = findComponentById(componentId);
         if (component.getImages().size() >= OverallUtil.getMaxImagesSize()) {
@@ -190,6 +196,7 @@ public class ComponentServiceImpl implements ComponentService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public ComponentInfoResponseDto editComponentInfo(ComponentEditRequestDto requestDto) {
         Component componentFromDb = findComponentById(requestDto.getId());
 
@@ -275,6 +282,7 @@ public class ComponentServiceImpl implements ComponentService {
 
 @Override
 @Transactional
+@PreAuthorize("hasRole('ADMIN')")
 public ComponentInfoResponseDto deleteComponentById(Long componentId) {
     Component componentFromDb = findComponentById(componentId);
     ComponentInfoResponseDto responseDto = componentMapper.mapToResponseDto(componentFromDb);
@@ -297,6 +305,7 @@ public ComponentTypeInfoResponseDto getComponentTypeById(Long componentTypeId) {
 
 @Override
 @Transactional
+@PreAuthorize("hasRole('ADMIN')")
 public ComponentTypeInfoResponseDto createComponentType(ComponentTypeCreateRequestDto requestDto) {
 
     // min/max NOT NULL в БД — по умолчанию слот на один компонент
@@ -311,6 +320,7 @@ public ComponentTypeInfoResponseDto createComponentType(ComponentTypeCreateReque
 
 @Override
 @Transactional
+@PreAuthorize("hasRole('ADMIN')")
 public ComponentTypeInfoResponseDto editComponentType(ComponentTypeEditRequestDto requestDto) {
     ComponentType componentTypeFromDb = findComponentTypeById(requestDto.id());
     componentTypeFromDb = componentMapper.updateComponentType(componentTypeFromDb, requestDto);
@@ -320,6 +330,7 @@ public ComponentTypeInfoResponseDto editComponentType(ComponentTypeEditRequestDt
 
 @Override
 @Transactional
+@PreAuthorize("hasRole('ADMIN')")
 public ComponentTypeInfoResponseDto deleteComponentTypeById(Long componentTypeId) {
     ComponentType componentTypeFromDb = findComponentTypeById(componentTypeId);
     ComponentTypeInfoResponseDto responseDto = componentMapper.mapToTypeResponseDto(componentTypeFromDb);

@@ -1,5 +1,7 @@
 package by.bsu.n1jel.pc.assembler.entity;
 
+import by.bsu.n1jel.pc.assembler.entity.enums.BuildVisibility;
+
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -16,6 +18,15 @@ import java.util.List;
 @Table(name = "builds")
 @Data
 public class Build {
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "owner_id", nullable = false)
+    @ToString.Exclude
+    private AppUser owner;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private BuildVisibility visibility = BuildVisibility.PRIVATE;
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;

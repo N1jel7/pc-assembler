@@ -18,7 +18,7 @@
     </div>
     <div class="header-actions">
       <a class="button button--ghost" th:href="@{/builds}">← Назад</a>
-      <a class="button button--primary" th:href="@{/builds/{id}/edit(id=${build.buildId})}">Редактировать</a>
+      <a th:if="${isAdmin or (currentUserId != null and currentUserId == build.ownerId)}" class="button button--primary" th:href="@{/builds/{id}/edit(id=${build.buildId})}">Редактировать</a>
     </div>
   </section>
 

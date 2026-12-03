@@ -31,7 +31,7 @@
 
   <form class="form-grid"
         th:object="${producer}"
-        th:attr="action=${mode == 'create' ? '/producers/create' : '/producers/' + producer.id + '/edit'}"
+        th:action="${mode == 'create' ? '/producers/create' : '/producers/' + producer.id + '/edit'}"
         method="post"
         enctype="multipart/form-data">
 

@@ -22,7 +22,7 @@
     </div>
     <div class="header-actions">
       <a class="button button--ghost" th:href="@{/components}">← Назад</a>
-      <a class="button button--primary" th:href="@{/components/{id}/edit(id=${component.id})}">Редактировать</a>
+      <a th:if="${isAdmin}" class="button button--primary" th:href="@{/components/{id}/edit(id=${component.id})}">Редактировать</a>
     </div>
   </section>
 

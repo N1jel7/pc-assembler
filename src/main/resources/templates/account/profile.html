@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Личный кабинет</title><link rel="stylesheet" th:href="@{/assets/css/styles.css}"></head>
+<body>
+<div th:replace="~{fragments/header :: header('account')}"></div>
+<main class="container page-shell">
+  <section class="page-hero"><div><p class="eyebrow">Личный кабинет</p><h1 th:text="${profile.displayName}"></h1><p th:text="${profile.email}"></p></div><a class="button button--primary" th:href="@{/builds/create}">+ Создать сборку</a></section>
+  <section><h2>Мои сборки</h2><p>Публичными сборками можно делиться по ссылке. Приватные доступны тебе и администратору.</p>
+    <div class="empty-state" th:if="${#lists.isEmpty(myBuilds)}">У тебя пока нет сборок. Создай первую!</div>
+    <div class="cards-grid">
+      <article class="card" th:each="build : ${myBuilds}">
+        <a class="card__media" th:href="@{/builds/{id}(id=${build.buildId})}"><img th:src="${build.avatar}" th:alt="${build.name}"></a>
+        <div class="card__body"><h3 th:text="${build.name}"></h3><span class="badge" th:text="${build.visibility.name() == 'PUBLIC' ? 'Публичная' : 'Приватная'}"></span><p th:text="${build.price} + ' BYN'"></p>
+          <div class="card__actions"><a class="button button--ghost" th:href="@{/builds/{id}/edit(id=${build.buildId})}">Редактировать</a>
+            <form method="post" th:action="@{/builds/{id}/delete(id=${build.buildId})}" onsubmit="return confirm('Удалить сборку?')"><button class="button button--danger" type="submit">Удалить</button></form>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="panel account-password"><div class="panel__body"><h2>Сменить пароль</h2>
+    <p class="alert alert--error" role="alert" th:if="${formError}" th:text="${formError}"></p>
+    <form class="form" method="post" th:action="@{/account/password}">
+      <div class="field"><label for="old">Текущий пароль</label><input id="old" class="input" name="currentPassword" type="password" autocomplete="current-password" required></div>
+      <div class="field"><label for="new">Новый пароль</label><input id="new" class="input" name="password" type="password" minlength="10" autocomplete="new-password" required></div>
+      <div class="field"><label for="confirmation">Повтори новый пароль</label><input id="confirmation" class="input" name="confirmation" type="password" autocomplete="new-password" required></div>
+      <p>После смены пароля потребуется войти заново на всех устройствах.</p><button class="button button--primary" type="submit">Сменить пароль</button>
+    </form>
+  </div></section>
+</main><div th:replace="~{fragments/footer :: footer}"></div>
+</body></html>

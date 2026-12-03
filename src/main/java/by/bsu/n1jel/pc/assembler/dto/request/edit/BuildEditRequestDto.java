@@ -1,5 +1,7 @@
 package by.bsu.n1jel.pc.assembler.dto.request.edit;
 
+import by.bsu.n1jel.pc.assembler.entity.enums.BuildVisibility;
+
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -13,6 +15,7 @@ import java.util.Map;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class BuildEditRequestDto {
+    BuildVisibility visibility;
     Long buildId;
     String name;
     /**

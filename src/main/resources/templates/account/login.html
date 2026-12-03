@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Вход</title><link rel="stylesheet" th:href="@{/assets/css/styles.css}"></head>
+<body>
+<div th:replace="~{fragments/header :: header('account')}"></div>
+<main class="container page-shell account-shell">
+  <section class="panel"><div class="panel__body">
+    <p class="eyebrow">Личный кабинет</p><h1>Вход</h1>
+    <p class="alert alert--error" role="alert" th:if="${param.error != null}">Неверный email или пароль.</p>
+    <p class="alert" th:if="${param.registered != null}">Аккаунт создан. Теперь войди.</p>
+    <p class="alert" th:if="${param.logout != null}">Ты вышел из аккаунта.</p>
+    <p class="alert" th:if="${param.expired != null}">Сессия завершена. Войди в аккаунт заново.</p>
+    <p class="alert" th:if="${param.passwordChanged != null}">Пароль изменён. Войди с новым паролем.</p>
+    <form class="form" method="post" th:action="@{/login}">
+      <div class="field"><label for="email">Email</label><input id="email" class="input" type="email" name="email" autocomplete="username" maxlength="254" required></div>
+      <div class="field"><label for="password">Пароль</label><input id="password" class="input" type="password" name="password" autocomplete="current-password" required></div>
+      <button class="button button--primary" type="submit">Войти</button>
+      <a th:href="@{/register}">Создать аккаунт</a>
+    </form>
+  </div></section>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body></html>

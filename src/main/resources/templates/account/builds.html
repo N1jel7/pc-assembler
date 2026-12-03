@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Все сборки</title><link rel="stylesheet" th:href="@{/assets/css/styles.css}"></head>
+<body><div th:replace="~{fragments/header :: header('admin')}"></div>
+<main class="container page-shell"><h1>Все сборки</h1><p>Администратору доступны сборки всех пользователей, включая приватные.</p>
+<section class="panel"><div class="panel__body form"><article class="account-user" th:each="build : ${builds}">
+  <div><a th:href="@{/builds/{id}(id=${build.buildId})}" th:text="${build.name}"></a><p th:text="${build.visibility.name() == 'PUBLIC' ? 'Публичная' : 'Приватная'}"></p></div>
+  <div class="form-actions"><a class="button button--ghost" th:href="@{/builds/{id}/edit(id=${build.buildId})}">Редактировать</a><form method="post" th:action="@{/builds/{id}/delete(id=${build.buildId})}" onsubmit="return confirm('Удалить сборку?')"><button class="button button--danger" type="submit">Удалить</button></form></div>
+</article></div></section></main><div th:replace="~{fragments/footer :: footer}"></div></body></html>

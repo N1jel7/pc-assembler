@@ -51,7 +51,7 @@ public class SearchDao {
     public Page<Build> searchBuilds(BuildFilterRequestDto requestDto, Pageable pageable) {
         Session session = getSession();
 
-        StringBuilder hql = new StringBuilder("SELECT b FROM Build b WHERE 1=1");
+        StringBuilder hql = new StringBuilder("SELECT b FROM Build b WHERE b.visibility = 'PUBLIC'");
         Map<String, Object> params = new HashMap<>();
 
         if (requestDto.query() != null) {

@@ -17,7 +17,7 @@
       <p>Поиск по названию, производителю, типу, наличию и цене.</p>
     </div>
     <div class="header-actions">
-      <a class="button button--ghost" th:href="@{/components/create}">+ Создать компонент</a>
+      <a th:if="${isAdmin}" class="button button--ghost" th:href="@{/components/create}">+ Создать компонент</a>
       <a class="button button--primary" th:href="@{/builds/create}">+ Собрать ПК</a>
     </div>
   </section>
@@ -97,7 +97,7 @@
 
         <div class="card__actions" th:if="${!selectionMode}">
           <a class="button button--ghost button--sm" th:href="@{/components/{id}(id=${component.id})}">Подробнее</a>
-          <a class="button button--ghost button--sm" th:href="@{/components/{id}/edit(id=${component.id})}">Изменить</a>
+          <a th:if="${isAdmin}" class="button button--ghost button--sm" th:href="@{/components/{id}/edit(id=${component.id})}">Изменить</a>
         </div>
 
         <th:block th:if="${selectionMode}" th:with="issues=${candidateIssues[component.id]}">

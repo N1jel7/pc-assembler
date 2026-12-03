@@ -1,5 +1,7 @@
 package by.bsu.n1jel.pc.assembler.service.impl;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import by.bsu.n1jel.pc.assembler.dao.SearchDao;
 import by.bsu.n1jel.pc.assembler.dto.request.create.ProducerCreateRequestDto;
 import by.bsu.n1jel.pc.assembler.dto.request.edit.ProducerEditInfoRequestDto;
@@ -59,6 +61,7 @@ public class ProducerServiceImpl implements ProducerService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public ProducerInfoResponseDto createProducer(ProducerCreateRequestDto requestDto, MultipartFile image) {
         Producer producer = findProducerById(createProducer(requestDto).getId());
         if (image != null && !image.isEmpty()) {
@@ -69,6 +72,7 @@ public class ProducerServiceImpl implements ProducerService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public ProducerInfoResponseDto editProducerInfo(ProducerEditInfoRequestDto requestDto, List<Long> keptImageIds, MultipartFile image) {
         editProducerInfo(requestDto);
         Producer producer = findProducerById(requestDto.id());
@@ -85,6 +89,7 @@ public class ProducerServiceImpl implements ProducerService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public ImageInfoResponseDto setImage(Long producerId, MultipartFile file) {
         return ImageUrlUtil.toInfo(replaceImage(findProducerById(producerId), file));
     }
@@ -109,6 +114,7 @@ public class ProducerServiceImpl implements ProducerService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public ProducerInfoResponseDto createProducer(ProducerCreateRequestDto requestDto) {
         Producer createdProducer = Producer.builder()
                 .name(requestDto.name())
@@ -125,6 +131,7 @@ public class ProducerServiceImpl implements ProducerService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public ProducerInfoResponseDto editProducerInfo(ProducerEditInfoRequestDto requestDto) {
         Producer producerFromDb = findProducerById(requestDto.id());
         producerFromDb = producerMapper.updateProducer(producerFromDb, requestDto);
@@ -133,6 +140,7 @@ public class ProducerServiceImpl implements ProducerService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public ProducerInfoResponseDto deleteProducerById(Long producerId) {
         Producer producerFromDb = findProducerById(producerId);
         ProducerInfoResponseDto responseDto = producerMapper.mapToResponseDto(producerFromDb);

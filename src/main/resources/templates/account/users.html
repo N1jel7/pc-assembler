@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Пользователи</title><link rel="stylesheet" th:href="@{/assets/css/styles.css}"></head>
+<body><div th:replace="~{fragments/header :: header('admin')}"></div>
+<main class="container page-shell"><h1>Пользователи</h1>
+  <p class="alert alert--error" role="alert" th:if="${formError}" th:text="${formError}"></p>
+  <p class="alert" th:if="${formSuccess}" th:text="${formSuccess}"></p>
+  <section class="panel"><div class="panel__body form">
+    <article class="account-user" th:each="user : ${users}"><div><strong th:text="${user.displayName}"></strong><p th:text="${user.email}"></p></div>
+      <form class="form-actions" method="post" th:action="@{/admin/users/{id}/role(id=${user.id})}">
+        <select class="select" name="role" aria-label="Роль"><option value="USER" th:selected="${user.role.name() == 'USER'}">USER</option><option value="ADMIN" th:selected="${user.role.name() == 'ADMIN'}">ADMIN</option></select>
+        <button class="button button--primary" type="submit" th:disabled="${!user.enabled}">Сохранить</button>
+      </form>
+    </article>
+  </div></section>
+  <h2>Все сборки</h2><p>Для управления приватными и публичными сборками открой <a th:href="@{/admin/builds}">список всех сборок</a>.</p>
+</main><div th:replace="~{fragments/footer :: footer}"></div></body></html>

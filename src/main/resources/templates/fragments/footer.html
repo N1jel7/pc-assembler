@@ -11,8 +11,8 @@
     <div class="footer__links">
       <a th:href="@{/components}">Компоненты</a>
       <a th:href="@{/builds}">Сборки</a>
-      <a th:href="@{/producers}">Производители</a>
-      <a th:href="@{/specification-types}">Характеристики</a>
+      <a th:if="${isAdmin}" th:href="@{/producers}">Производители</a>
+      <a th:if="${isAdmin}" th:href="@{/specification-types}">Характеристики</a>
     </div>
   </div>
 </footer>

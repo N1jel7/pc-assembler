@@ -1,11 +1,9 @@
 spring:
-  # для локального запуска из IDE; в контейнере переменные приходят из docker-compose
   config:
     import: optional:file:.env[.properties]
   servlet:
     multipart:
       max-file-size: 5MB
-      # 5 фото по 5 МБ + поля формы
       max-request-size: 30MB
   liquibase:
     enabled: true
@@ -21,9 +19,15 @@ spring:
     open-in-view: false
 
 server:
+  servlet:
+    session:
+      timeout: 30m
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${SESSION_COOKIE_SECURE:false}
   tomcat:
-    # Tomcat дочитывает тело отклонённого запроса только до этого размера, а дальше рвёт соединение —
-    # тогда браузер показывает «соединение сброшено» вместо нашего сообщения о слишком большом файле
     max-swallow-size: 100MB
 
 logging:
@@ -35,6 +39,10 @@ springdoc:
     document-title: PC Assembler API
 
 ## Properties
+app:
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
 minio:
   endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
   root:

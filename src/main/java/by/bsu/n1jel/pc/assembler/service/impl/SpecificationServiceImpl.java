@@ -1,5 +1,7 @@
 package by.bsu.n1jel.pc.assembler.service.impl;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import by.bsu.n1jel.pc.assembler.dao.SearchDao;
 import by.bsu.n1jel.pc.assembler.dto.request.create.SpecificationTypeCreateRequestDto;
 import by.bsu.n1jel.pc.assembler.dto.request.edit.SpecificationTypeEditRequestDto;
@@ -56,6 +58,7 @@ public class SpecificationServiceImpl implements SpecificationService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public SpecificationTypeInfoResponseDto createSpecificationType(SpecificationTypeCreateRequestDto requestDto) {
         SpecificationType specification = SpecificationType.builder()
                 .name(requestDto.getName())
@@ -72,6 +75,7 @@ public class SpecificationServiceImpl implements SpecificationService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public SpecificationTypeInfoResponseDto editSpecificationType(SpecificationTypeEditRequestDto requestDto) {
         SpecificationType specificationFromDb = findSpecificationTypeById(requestDto.id());
 
@@ -88,6 +92,7 @@ public class SpecificationServiceImpl implements SpecificationService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public SpecificationTypeInfoResponseDto deleteSpecificationTypeById(Long specificationId) {
         SpecificationType specificationFromDb = findSpecificationTypeById(specificationId);
         if (specificationFromDb.getCode() != null) {

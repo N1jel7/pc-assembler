@@ -1,5 +1,7 @@
 package by.bsu.n1jel.pc.assembler.controller;
 
+import by.bsu.n1jel.pc.assembler.security.BuildAccess;
+
 import by.bsu.n1jel.pc.assembler.dto.request.create.BuildCreateRequestDto;
 import by.bsu.n1jel.pc.assembler.dto.request.create.BuildPartitionCreateRequestDto;
 import by.bsu.n1jel.pc.assembler.dto.request.edit.BuildEditRequestDto;
@@ -32,6 +34,7 @@ public class BuildController {
     private final BuildService buildService;
     private final ComponentService componentService;
     private final CompatibilityService compatibilityService;
+    private final BuildAccess buildAccess;
 
     private void addCompatibility(Long buildId, Model model) {
         CompatibilityReportDto report = compatibilityService.checkBuild(buildId);
@@ -138,10 +141,12 @@ public class BuildController {
 
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
+        buildAccess.requireEdit(id);
         BuildInfoResponseDto build = buildService.getBuildById(id);
 
         BuildCreateRequestDto buildForm = new BuildCreateRequestDto();
         buildForm.setName(build.getName());
+        buildForm.setVisibility(build.getVisibility());
 
         Map<Long, BuildPartitionInfoResponseDto> partitionsByType =
                 build.getPartitions().stream()
@@ -206,11 +211,15 @@ public class BuildController {
                                    @RequestParam String returnUrl) {
 
         buildService.createOrEditPartition(new BuildPartitionCreateRequestDto(componentId, buildId, 1));
-        return "redirect:" + returnUrl;
+        return "redirect:/builds/" + buildId + "/edit";
     }
 
     @PostMapping("/{buildId}/partitions/delete/{buildPartitionId}")
     public String deleteBuildPartitionById(@PathVariable Long buildId, @PathVariable Long buildPartitionId) {
+        buildAccess.requireEdit(buildId);
+        if (!buildService.getBuildPartitionById(buildPartitionId).getBuildId().equals(buildId)) {
+            throw new by.bsu.n1jel.pc.assembler.exception.InvalidRequestException("Компонент не входит в эту сборку");
+        }
         buildService.deleteBuildPartitionById(buildPartitionId);
         return "redirect:/builds/" + buildId + "/edit";
     }

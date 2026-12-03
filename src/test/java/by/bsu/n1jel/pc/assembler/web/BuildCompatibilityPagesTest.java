@@ -97,6 +97,7 @@ class BuildCompatibilityPagesTest extends AbstractIntegrationTest {
     @Test
     void buildPagesShowCompatibility() throws Exception {
         Long buildId = createBuild(unique("Broken"));
+        patchJson("/api/v1/builds/edit", "{\"buildId\":" + buildId + ",\"visibility\":\"PUBLIC\"}").andExpect(status().isOk());
         createPartition(buildId, componentId("AMD Ryzen 9 7950X"), 1);
         createPartition(buildId, componentId("MSI PRO Z790-A WiFi"), 1);
 
@@ -116,6 +117,7 @@ class BuildCompatibilityPagesTest extends AbstractIntegrationTest {
     @Test
     void compatibleBuildPage() throws Exception {
         Long buildId = createBuild(unique("Good"));
+        patchJson("/api/v1/builds/edit", "{\"buildId\":" + buildId + ",\"visibility\":\"PUBLIC\"}").andExpect(status().isOk());
         for (String name : List.of("AMD Ryzen 7 7800X3D", "MSI MPG B650 Carbon WiFi", "Corsair Vengeance DDR5 32GB",
                 "NVIDIA RTX 4070 Ti", "Samsung 990 Pro 1TB", "Corsair RM850x 850W",
                 "Corsair 5000D Airflow", "Deepcool AK620")) {
